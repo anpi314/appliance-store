@@ -24,24 +24,25 @@ public class Orders {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "employee")
+    @JoinColumn(name = "employee_id")
     @OnDelete(action = OnDeleteAction.SET_NULL)
     private Employee employee;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "client")
+    @JoinColumn(name = "client_id")
     @OnDelete(action = OnDeleteAction.RESTRICT)
     @NotNull(message = "Client is required")
     private Client client;
 
-    @OneToMany()
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "order_id")
-    private Set<OrderRow> orderRowSet;
+    private List<OrderRow> orderRows = new ArrayList<>();
 
+    @Enumerated(EnumType.STRING)
+    @NotNull(message = "Order status is required")
+    @Column(name = "status", nullable = false)
+    private OrderStatus status = OrderStatus.PROCESSING;
 
-    @NotNull(message = "Approval status is required")
-    @Column(name = "approved", nullable = false)
-    private Boolean approved;
 
 
 }

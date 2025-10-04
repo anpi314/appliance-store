@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Table(name = "order_rows")
 public class OrderRow {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,11 +27,14 @@ public class OrderRow {
     @NotNull(message = "Appliance cannot be null")
     private Appliance appliance;
 
-    @NotNull(message = "Number is required")
-    @Positive(message = "Amount must be greater than 0")
-    private Long number;
+    @NotNull(message = "Quantity is required")
+    @Positive(message = "Quantity must be greater than 0")
+    @Column(nullable = false)
+    private Long quantity;
 
-    @NotNull(message = "Amount is required")
-    @Positive(message = "Amount must be greater than 0")
-    private BigDecimal amount;
+    @NotNull(message = "Unit price is required")
+    @Positive(message = "Unit price must be greater than 0")
+    @Column(name = "unit_price", nullable = false)
+    private BigDecimal unitPrice;
+
 }

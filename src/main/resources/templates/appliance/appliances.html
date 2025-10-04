@@ -2,52 +2,407 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <!-- Latest compiled and minified CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
     <!-- Latest compiled JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/lux/bootstrap.min.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.1.0/css/flag-icon.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.6.1/font/bootstrap-icons.css">
     <title>Title</title>
+    <style>
+        .product-card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            height: 100%;
+        }
+
+        .p-card {
+            margin-bottom: 20px;
+        }
+
+        .image-placeholder {
+            background-color: #f8f9fa;
+            border: 1px dashed #ccc;
+            height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #28a745;
+
+        }
+
+        .filter-sidebar {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 25px;
+            margin-left: 25px;
+        }
+
+        .filter-sidebar h5 {
+            font-size: 1.3rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+
+        .filter-section h2 {
+            font-weight: 300;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            color: #333;
+
+        }
+
+        .filter-option {
+            margin-bottom: 10px;
+
+        }
+
+        .filter-option label {
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: block;
+        }
+
+
+        .search-box {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 10px;
+        }
+
+        .search-box input {
+            border-radius: 4px;
+        }
+
+        .search-box .btn {
+            border-radius: 4px;
+        }
+
+        .price-inputs input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            margin-bottom: 25px;
+        }
+
+
+        .filter-buttons .btn {
+            max-width: 55px;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .filter-section:first-of-type .filter-option label {
+            font-size: 1.0rem;
+        }
+
+        .filter-section:nth-of-type(2) .filter-option label {
+            font-size: 1.0rem;
+        }
+        .cart-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            font-size: 1.5rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: 5px;
+            right: -5px;
+            background-color: #000000;
+            color: white;
+            border-radius: 50%;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            min-width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+
 </head>
 <body>
 <header>
     <div th:insert="~{menunavy::navy}"></div>
 </header>
-<main>
-    <h1 th:text="#{appliance.header.list}">Appliances list</h1>
-    <table class="table table-hover">
-        <thead>
-        <tr class="table-dark">
-            <th th:text="#{object.appliance.id}"></th>
-            <th th:text="#{object.appliance.name}"></th>
-            <th th:text="#{object.appliance.category}"></th>
-            <th th:text="#{object.appliance.model}"></th>
-            <th th:text="#{object.appliance.manufacturer}"></th>
-            <th th:text="#{object.appliance.powerType}"></th>
-            <th th:text="#{object.appliance.characteristic}"></th>
-            <th th:text="#{object.appliance.description}"></th>
-            <th th:text="#{object.appliance.power}"></th>
-            <th>Price</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="appliance: ${appliances}">
-            <td><span class="float-end" th:text="${appliance.id}"/></td>
-            <td th:text="${appliance.name}"/>
-            <td><span class="float-end" th:text="${appliance.category}"/></td>
-            <td th:text="${appliance.model}"/>
-            <td><span class="float-end" th:text="${appliance.manufacturer.getName()}"/></td>
-            <td th:text="${appliance.powerType}"/>
-            <td th:text="${appliance.characteristic}"/>
-            <td th:text="${appliance.description}"/>
-            <td><span class="float-end" th:text="${appliance.power}"/></td>
-            <td><span class="float-end" th:text="${appliance.price}"/></td>
-        </tr>
 
-        </tbody>
-    </table>
-    <a th:href="@{appliances/add}" class="btn btn-primary" th:text="#{appliance.btn.new}">New appliance</a>
+<button class="btn btn-primary cart-button" data-bs-toggle="modal" data-bs-target="#cartModal">
+    <i class="bi bi-cart3"></i>
+    <span class="cart-badge" id="cartBadge">0</span>
+</button>
+
+<div class="modal fade" id="cartModal" tabindex="-1" aria-labelledby="cartModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="cartModalLabel">
+                    <i class="bi bi-cart3"></i> Shopping Cart
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="cartContent">
+                <div class="empty-cart">
+                    <i class="bi bi-cart-x"></i>
+                    <h5>Your cart is empty</h5>
+                    <p>Add some products to get started!</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Continue Shopping</button>
+                <button type="button" class="btn btn-primary" id="checkoutBtn" style="display: none;">
+                    Proceed to Checkout
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<main class="container-fluid mt-4">
+    <h1 th:text="#{appliance.header.list}">Appliances list</h1>
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="search-box">
+                <form id="searchForm" method="get" action="/appliances">
+                    <div class="row g-2">
+                        <div class="col-md-10">
+                            <input type="search"
+                                   class="form-control me-sm-2"
+                                   name="search"
+                                   id="searchInput"
+                                   placeholder="Search appliances by name..."
+                                   th:value="${search}">
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                    <input type="hidden" name="sortBy" th:value="${sortBy}">
+                    <input type="hidden" name="minPrice" th:value="${minPrice}">
+                    <input type="hidden" name="maxPrice" th:value="${maxPrice}">
+                    <input type="hidden" th:each="id : ${selectedManufacturerId}"
+                           name="manufacturerId" th:value="${id}">
+                    <input type="hidden" th:each="id : ${selectedCategoryId}"
+                           name="categoryId" th:value="${id}">
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-lg-3 col-md-4 mb-4">
+            <div class="filter-sidebar">
+                <h5>Filters</h5>
+
+                <form id="filterForm" method="get" action="/appliances">
+
+                    <div class="filter-section">
+                        <h5>Category</h5>
+                        <div class="filter-option" th:each="category : ${categories}">
+                            <label>
+                                <input type="checkbox"
+                                       name="categoryId"
+                                       th:value="${category.id}"
+                                       th:checked="${#lists.contains(selectedCategoryId, category.id)}">
+                                <span th:text="${category.name}">Category</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <h5>Manufacturer</h5>
+                        <div class="filter-option" th:each="manufacturer: ${manufacturers}">
+                            <label>
+                                <input type="checkbox"
+                                       name="manufacturerId"
+                                       th:value="${manufacturer.id}"
+                                       th:checked="${#lists.contains(selectedManufacturerId, manufacturer.id)}">
+                                <span th:text="${manufacturer.name}">Manufacturer</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <h5>Price</h5>
+                        <div class="price-inputs row">
+                            <div class="col-lg-6 col-md-6">
+                                <input type="number"
+                                       name="minPrice"
+                                       id="minPrice"
+                                       placeholder="Min"
+                                       min="0"
+                                       step="0.01"
+                                       th:value="${minPrice}">
+                            </div>
+                            <div class="col-lg-6 col-md-6">
+                                <input type="number"
+                                       name="maxPrice"
+                                       id="maxPrice"
+                                       placeholder="Max"
+                                       min="0"
+                                       step="0.01"
+                                       th:value="${maxPrice}">
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" name="sortBy" id="hiddenSortBy" th:value="${sortBy}">
+                    <button class="btn btn-primary w-100 mb-2" onclick="applySorting()">Apply</button>
+                    <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">Clear</button>
+                </form>
+            </div>
+
+        </div>
+        <div class="col-lg-9 col-md-8">
+            <div class="row">
+                <div class="col-md-6 p-card">
+                    <label for="sortSelect" class="form-label mt-4">Sort by:</label>
+                    <select id="sortSelect" class="form-select" style="width: auto;" onchange="applySorting()">
+                        <option value="name_asc" th:selected="${sortBy == 'name_asc'}">Name: A-Z</option>
+                        <option value="name_desc" th:selected="${sortBy == 'name_desc'}">Name: Z-A</option>
+                        <option value="price_asc" th:selected="${sortBy == 'price_asc'}">Price: Low to High</option>
+                        <option value="price_desc" th:selected="${sortBy == 'price_desc'}">Price: High to Low</option>
+                        <option value="stock_asc" th:selected="${sortBy == 'stock_asc'}">Stock: Low to High</option>
+                        <option value="stock_desc" th:selected="${sortBy == 'stock_desc'}">Stock:High to Low</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6 text-end d-flex align-items-end justify-content-end ">
+                    <div class="mb-2">
+                        <i class="bi bi-info-circle"></i>
+                        Items found: <span th:text="${appliances.size()}">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${search != null and !search.isEmpty()}" class="alert alert-info alert-dismissible fade show"
+                 role="alert">
+                <i class="bi bi-search"></i> Searching for: <strong th:text="${search}"></strong>
+                <button type="button" class="btn-close" onclick="clearSearch()"></button>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-4 col-3 col-md-6 p-card" th:each="appliance: ${appliances}">
+                    <div class="product-card">
+                        <div class="image-placeholder">
+                            Product Image
+                        </div>
+
+                        <h5 th:text="${appliance.name}">Product Name</h5>
+
+                        <p><strong>Category:</strong> <span th:text="${appliance.category.name}"></span></p>
+                        <p><strong>Model:</strong> <span th:text="${appliance.model}"></span></p>
+                        <p><strong>Manufacturer:</strong> <span th:text="${appliance.manufacturer.name}"></span></p>
+                        <p><strong>Power:</strong> <span th:text="${appliance.power}"></span></p>
+                        <p><strong>Description:</strong> <span th:text="${appliance.description}"></span></p>
+                        <p><strong>Characteristics:</strong> <span th:text="${appliance.characteristic}"></span></p>
+                        <p><strong>In Stock:</strong> <span th:text="${appliance.getStockQuantity()}"></span></p>
+
+                        <form method="post" action="/cart/add">
+                            <input type="hidden" name="applianceId" th:value="${appliance.id}">
+                            <input type="hidden" name="clientId" value="1">
+                            <button type="submit">Add to Cart</button>
+                        </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </main>
+<script>
+
+    function applySorting() {
+        const sortSelect = document.getElementById('sortSelect');
+        const hiddenSortBy = document.getElementById('hiddenSortBy');
+
+        hiddenSortBy.value = sortSelect.value;
+
+        document.getElementById('filterForm').submit();
+    }
+
+    function clearFilters() {
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+
+        document.getElementById('minPrice').value = '';
+        document.getElementById('maxPrice').value = '';
+
+        document.getElementById('sortSelect').value = '';
+        document.getElementById('hiddenSortBy').value = '';
+
+        window.location.href = '/appliances';
+    }
+
+    function clearSearch() {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('search');
+        window.location.href = url.toString();
+    }
+    document.addEventListener('DOMContentLoaded', function() {
+        updateCartCount();
+
+        document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const applianceId = this.getAttribute('data-id');
+                addToCart(applianceId);
+            });
+        });
+    });
+
+        function addToCart(applianceId) {
+
+            fetch('/cart/add', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: `applianceId=${applianceId}&clientId=${clientId}`
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('cartBadge').textContent = data.totalItems;
+                        alert('Product added to cart!');
+                    } else {
+                        alert(data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Error adding product to cart');
+                });
+
+
+    }
+</script>
 <div th:insert="~{footer::footer}"></div>
 </body>
 </html>
