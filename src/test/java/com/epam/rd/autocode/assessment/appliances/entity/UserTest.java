@@ -1,6 +1,5 @@
-package com.epam.rd.autocode.assessment.appliances.model;
+package com.epam.rd.autocode.assessment.appliances.entity;
 
-import net.bytebuddy.implementation.bytecode.constant.TextConstant;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvFileSource;

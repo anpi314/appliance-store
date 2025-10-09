@@ -1,4 +1,4 @@
-package com.epam.rd.autocode.assessment.appliances.model;
+package com.epam.rd.autocode.assessment.appliances.entity;
 
 public class TestConstants {
     public static final String CLASS_PACKAGE = "com.epam.rd.autocode.assessment.appliances.model";

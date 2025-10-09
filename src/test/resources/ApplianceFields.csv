@@ -1,8 +1,8 @@
 java.lang.Long,id,1
 java.lang.String,name,1
-com.epam.rd.autocode.assessment.appliances.model.Category,category,1
+com.epam.rd.autocode.assessment.appliances.entity.Category,category,1
 java.lang.String,model,1
-com.epam.rd.autocode.assessment.appliances.model.Manufacturer,manufacturer,1
+com.epam.rd.autocode.assessment.appliances.entity.Manufacturer,manufacturer,1
 java.lang.String,characteristic,1
 java.lang.String,description,1
 java.lang.Integer,power,1

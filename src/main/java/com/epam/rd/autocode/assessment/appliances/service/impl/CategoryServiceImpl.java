@@ -1,6 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.service.impl;
 
-import com.epam.rd.autocode.assessment.appliances.model.Category;
+import com.epam.rd.autocode.assessment.appliances.entity.Category;
 import com.epam.rd.autocode.assessment.appliances.repository.CategoryRepository;
 import com.epam.rd.autocode.assessment.appliances.service.CategoryService;
 import jakarta.transaction.Transactional;

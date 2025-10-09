@@ -1,8 +1,8 @@
 package com.epam.rd.autocode.assessment.appliances.service.impl;
 
-import com.epam.rd.autocode.assessment.appliances.model.Appliance;
-import com.epam.rd.autocode.assessment.appliances.model.CartItem;
-import com.epam.rd.autocode.assessment.appliances.model.Client;
+import com.epam.rd.autocode.assessment.appliances.entity.Appliance;
+import com.epam.rd.autocode.assessment.appliances.entity.CartItem;
+import com.epam.rd.autocode.assessment.appliances.entity.Client;
 import com.epam.rd.autocode.assessment.appliances.repository.ApplianceRepository;
 import com.epam.rd.autocode.assessment.appliances.repository.CartItemRepository;
 import com.epam.rd.autocode.assessment.appliances.repository.ClientRepository;
@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,6 +63,45 @@ public class CartServiceImpl implements CartService {
         }
 
         return getTotalItems(clientId);
+    }
+    @Override
+    public void removeFromCart(Long clientId, Long applianceId) {
+        cartItemRepository.deleteByClientIdAndApplianceId(clientId, applianceId);
+    }
+
+    @Override
+    public void updateQuantity(Long clientId, Long applianceId, String action) {
+        CartItem cartItem = cartItemRepository
+                .findByClientIdAndApplianceId(clientId, applianceId)
+                .orElseThrow(() -> new RuntimeException("Cart item not found"));
+
+        Appliance appliance = cartItem.getAppliance();
+
+        if ("increase".equals(action)) {
+            if (cartItem.getQuantity() + 1 > appliance.getStockQuantity()) {
+                throw new RuntimeException("Not enough stock available");
+            }
+            cartItem.setQuantity(cartItem.getQuantity() + 1);
+        } else if ("decrease".equals(action)) {
+            if (cartItem.getQuantity() > 1) {
+                cartItem.setQuantity(cartItem.getQuantity() - 1);
+            } else {
+                cartItemRepository.delete(cartItem);
+                return;
+            }
+        }
+
+        cartItemRepository.save(cartItem);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public BigDecimal calculateTotal(Long clientId) {
+        List<CartItem> cartItems = cartItemRepository.findByClientId(clientId);
+        return cartItems.stream()
+                .map(item -> item.getAppliance().getPrice()
+                        .multiply(BigDecimal.valueOf(item.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public void clearCart(Long clientId) {

@@ -1,11 +1,14 @@
 package com.epam.rd.autocode.assessment.appliances.service.impl;
 
-import com.epam.rd.autocode.assessment.appliances.model.Appliance;
+import com.epam.rd.autocode.assessment.appliances.entity.Appliance;
 import com.epam.rd.autocode.assessment.appliances.repository.ApplianceRepository;
 import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
 import com.epam.rd.autocode.assessment.appliances.specification.ApplianceSpecification;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -30,18 +33,22 @@ public class ApplianceServiceImpl implements ApplianceService {
         return applianceRepository.findAll();
     }
 
-    public List<Appliance> findAllWithFiltersAndSort(List<Long> manufacturerId,
+
+    public Page<Appliance> findAllWithFiltersAndSort(List<Long> manufacturerId,
                                                      List<Long> categoryId,
                                                      Double minPrice,
                                                      Double maxPrice,
                                                      String searchName,
-                                                     String sortBy) {
+                                                     String sortBy,
+                                                     int page,
+                                                     int size) {
 
         Specification<Appliance> spec = Specification.where(null);
 
-        if (manufacturerId != null) {
+        if (manufacturerId != null && !manufacturerId.isEmpty()) {
             spec = spec.and(ApplianceSpecification.hasManufacturer(manufacturerId));
         }
+
         if (categoryId != null && !categoryId.isEmpty()) {
             spec = spec.and(ApplianceSpecification.hasCategory(categoryId));
         }
@@ -54,11 +61,12 @@ public class ApplianceServiceImpl implements ApplianceService {
             spec = spec.and(ApplianceSpecification.hasNameContaining(searchName));
         }
 
-
         Sort sort = parseSortParameter(sortBy);
+        Pageable pageable = PageRequest.of(page, size, sort);
 
-        return applianceRepository.findAll(spec, sort);
+        return applianceRepository.findAll(spec, pageable);
     }
+
 
 
     private Sort parseSortParameter(String sortBy) {
@@ -66,41 +74,28 @@ public class ApplianceServiceImpl implements ApplianceService {
             return Sort.unsorted();
         }
 
-        switch (sortBy) {
-            case "name_asc":
-                return Sort.by(Sort.Direction.ASC, "name");
-            case "name_desc":
-                return Sort.by(Sort.Direction.DESC, "name");
-            case "price_asc":
-                return Sort.by(Sort.Direction.ASC, "price");
-            case "price_desc":
-                return Sort.by(Sort.Direction.DESC, "price");
-            case "stock_asc":
-                return Sort.by(Sort.Direction.ASC, "stockQuantity");
-            case "stock_desc":
-                return Sort.by(Sort.Direction.DESC, "stockQuantity");
-            default:
-                return Sort.unsorted();
-        }
+        return switch (sortBy) {
+            case "name_asc" -> Sort.by(Sort.Direction.ASC, "name");
+            case "name_desc" -> Sort.by(Sort.Direction.DESC, "name");
+            case "price_asc" -> Sort.by(Sort.Direction.ASC, "price");
+            case "price_desc" -> Sort.by(Sort.Direction.DESC, "price");
+            case "stock_asc" -> Sort.by(Sort.Direction.ASC, "stockQuantity");
+            case "stock_desc" -> Sort.by(Sort.Direction.DESC, "stockQuantity");
+            default -> Sort.unsorted();
+        };
     }
 
+
     public List<Appliance> getAllAppliancesSorted(String sortBy) {
-        switch (sortBy) {
-            case "name_asc":
-                return applianceRepository.findAllByOrderByNameAsc();
-            case "name_desc":
-                return applianceRepository.findAllByOrderByNameDesc();
-            case "price_asc":
-                return applianceRepository.findAllByOrderByPriceAsc();
-            case "price_desc":
-                return applianceRepository.findAllByOrderByPriceDesc();
-            case "stock_asc":
-                return applianceRepository.findAllByOrderByStockQuantityAsc();
-            case "stock_desc":
-                return applianceRepository.findAllByOrderByStockQuantityDesc();
-            default:
-                return applianceRepository.findAll();
-        }
+        return switch (sortBy) {
+            case "name_asc" -> applianceRepository.findAllByOrderByNameAsc();
+            case "name_desc" -> applianceRepository.findAllByOrderByNameDesc();
+            case "price_asc" -> applianceRepository.findAllByOrderByPriceAsc();
+            case "price_desc" -> applianceRepository.findAllByOrderByPriceDesc();
+            case "stock_asc" -> applianceRepository.findAllByOrderByStockQuantityAsc();
+            case "stock_desc" -> applianceRepository.findAllByOrderByStockQuantityDesc();
+            default -> applianceRepository.findAll();
+        };
     }
 
     @Override

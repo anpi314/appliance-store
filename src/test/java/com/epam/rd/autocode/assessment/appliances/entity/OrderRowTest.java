@@ -1,4 +1,4 @@
-package com.epam.rd.autocode.assessment.appliances.model;
+package com.epam.rd.autocode.assessment.appliances.entity;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -14,8 +14,8 @@ import java.lang.reflect.Parameter;
 import java.util.Arrays;
 import java.util.List;
 
-import static com.epam.rd.autocode.assessment.appliances.model.TestConstants.*;
-import static com.epam.rd.autocode.assessment.appliances.model.TestConstants.OrderRow.*;
+import static com.epam.rd.autocode.assessment.appliances.entity.TestConstants.*;
+import static com.epam.rd.autocode.assessment.appliances.entity.TestConstants.OrderRow.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
