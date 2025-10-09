@@ -1,6 +1,7 @@
 package com.epam.rd.autocode.assessment.appliances.model;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -8,12 +9,13 @@ import jakarta.validation.constraints.Size;
 import lombok.*;
 
 @Entity
+@Table(name = "client")
 @Data
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)
 public class Client extends User {
 
-    @NotBlank(message = "Card should not be empty")
+
     @Size(max = 30, message = "Card  should be between 3 and 30 characters")
     private String card;
 
