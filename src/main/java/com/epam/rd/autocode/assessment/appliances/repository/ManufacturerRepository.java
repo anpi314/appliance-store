@@ -1,8 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.repository;
 
-import com.epam.rd.autocode.assessment.appliances.model.Appliance;
-import com.epam.rd.autocode.assessment.appliances.model.Manufacturer;
-import jakarta.validation.constraints.NotNull;
+import com.epam.rd.autocode.assessment.appliances.entity.Manufacturer;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;

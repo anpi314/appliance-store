@@ -1,7 +1,7 @@
 package com.epam.rd.autocode.assessment.appliances.repository;
 
-import com.epam.rd.autocode.assessment.appliances.model.Appliance;
-import com.epam.rd.autocode.assessment.appliances.model.Manufacturer;
+import com.epam.rd.autocode.assessment.appliances.entity.Appliance;
+import com.epam.rd.autocode.assessment.appliances.entity.Manufacturer;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.stereotype.Repository;
@@ -15,15 +15,13 @@ public interface ApplianceRepository extends JpaRepository<Appliance, Long>, Jpa
     List<Appliance> findAllByOrderByNameDesc();
 
     List<Appliance> findAllByOrderByPriceAsc();
-    List<Appliance> findAllByManufacturer(Manufacturer manufacturer);
 
+    List<Appliance> findAllByManufacturer(Manufacturer manufacturer);
 
     List<Appliance> findAllByOrderByPriceDesc();
 
     List<Appliance> findAllByOrderByStockQuantityAsc();
 
     List<Appliance> findAllByOrderByStockQuantityDesc();
-
-
 
 }

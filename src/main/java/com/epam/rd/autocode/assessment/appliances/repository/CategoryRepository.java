@@ -1,6 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.repository;
 
-import com.epam.rd.autocode.assessment.appliances.model.Category;
+import com.epam.rd.autocode.assessment.appliances.entity.Category;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
