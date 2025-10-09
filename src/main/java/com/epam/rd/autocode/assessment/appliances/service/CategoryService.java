@@ -1,6 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.service;
 
-import com.epam.rd.autocode.assessment.appliances.model.Category;
+import com.epam.rd.autocode.assessment.appliances.entity.Category;
 
 import java.util.List;
 

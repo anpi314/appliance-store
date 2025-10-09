@@ -1,6 +1,6 @@
 package com.epam.rd.autocode.assessment.appliances.specification;
 
-import com.epam.rd.autocode.assessment.appliances.model.Appliance;
+import com.epam.rd.autocode.assessment.appliances.entity.Appliance;
 import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
