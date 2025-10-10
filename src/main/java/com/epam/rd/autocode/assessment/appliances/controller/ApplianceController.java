@@ -17,6 +17,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -24,12 +25,12 @@ import java.util.stream.Collectors;
 @RequestMapping("/appliances")
 public class ApplianceController {
 
-    private ApplianceService applianceService;
-    private ManufacturerService manufacturerService;
-    private CategoryService categoryService;
+   final private ApplianceService applianceService;
+    private final ManufacturerService manufacturerService;
+    private final CategoryService categoryService;
     private final ApplianceMapper applianceMapper;
 
-    @Autowired
+
     public ApplianceController(ApplianceService applianceService, ManufacturerService manufacturerService, CategoryService categoryService, ApplianceMapper applianceMapper) {
         this.applianceService = applianceService;
         this.manufacturerService = manufacturerService;
@@ -72,8 +73,8 @@ public class ApplianceController {
         model.addAttribute("maxPrice", maxPrice);
         model.addAttribute("search", search);
         model.addAttribute("sortBy", sortBy);
-        model.addAttribute("selectedCategoryId", categoryId != null ? categoryId : new ArrayList<>());
-        model.addAttribute("selectedManufacturerId", manufacturerId != null ? manufacturerId : new ArrayList<>());
+        model.addAttribute("selectedCategoryId", categoryId != null ? categoryId : Collections.emptyList());
+        model.addAttribute("selectedManufacturerId", manufacturerId != null ? manufacturerId : Collections.emptyList());
 
         return "appliance/appliances";
     }

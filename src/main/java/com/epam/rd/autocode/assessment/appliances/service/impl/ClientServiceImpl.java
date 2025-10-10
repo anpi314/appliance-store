@@ -37,5 +37,14 @@ public class ClientServiceImpl  implements ClientService {
                 .orElseThrow(() -> new RuntimeException("Client not found"));
     }
 
+    public Client authenticate(String email, String password) {
+        Client client = clientRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("Client not found"));
 
+        if (!passwordEncoder.matches(password, client.getPassword())) {
+            throw new RuntimeException("Invalid password");
+        }
+
+        return client;
+    }
 }

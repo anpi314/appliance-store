@@ -31,6 +31,7 @@ public class CartServiceImpl implements CartService {
         this.clientRepository = clientRepository;
     }
 
+    @Override
     public int addToCart(Long clientId, Long applianceId) {
         Client client = clientRepository.findById(clientId)
                 .orElseThrow(() -> new RuntimeException("Client not found"));

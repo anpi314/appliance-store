@@ -48,7 +48,8 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/register", "/login", "/css/**", "/js/**", "/images/**", "/resources/**").permitAll()
+                        .requestMatchers("/", "/register", "/login", "/appliances", "/css/**", "/js/**", "/images/**", "/resources/**").permitAll()
+                        .requestMatchers("/cart/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -68,6 +69,7 @@ public class SecurityConfig {
                         .permitAll()
                 )
                 .httpBasic(basic -> {});
+
 
         return http.build();
     }

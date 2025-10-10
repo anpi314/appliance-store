@@ -33,4 +33,6 @@ public class User {
     @Size(min = 6, message = "Password should be between 6 and 30 characters")
     private String password;
 
+
+
 }

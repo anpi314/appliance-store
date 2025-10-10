@@ -13,6 +13,11 @@
             padding: 20px;
             margin-bottom: 15px;
             background-color: #fff;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .cart-item:hover {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
         }
 
         .cart-item-image {
@@ -45,6 +50,7 @@
             border: 1px solid #ddd;
             border-radius: 4px;
             padding: 5px;
+            font-weight: bold;
         }
 
         .cart-summary {
@@ -89,19 +95,30 @@
             transition: all 0.3s ease;
             cursor: pointer;
         }
+
+        .stock-warning {
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .text-danger {
+            color: #dc3545 !important;
+            border-color: #dc3545 !important;
+        }
     </style>
 </head>
 <body>
 <header>
     <div th:insert="~{header::header}"></div>
-
 </header>
 
-
-
-
 <main class="container mt-4">
-
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1><i class="bi bi-cart3"></i> Shopping Cart</h1>
         <a href="/appliances" class="btn btn-outline-primary">
@@ -109,11 +126,23 @@
         </a>
     </div>
 
+    <!-- Flash Messages -->
+    <div th:if="${param.success}" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i>
+        <span th:text="${param.success}">Operation completed successfully</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${param.error}" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-circle"></i>
+        <span th:text="${param.error}">An error occurred</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
     <div th:if="${cartItems == null or cartItems.isEmpty()}" class="empty-cart">
         <i class="bi bi-cart-x"></i>
         <h3>Your cart is empty</h3>
         <p>Add some products to get started!</p>
-        <a href="/appliances" class="btn btn-primary mt-3">Browse Products</a>
     </div>
 
     <div th:if="${cartItems != null and !cartItems.isEmpty()}" class="row">
@@ -122,33 +151,52 @@
                 <div class="row align-items-center">
                     <div class="col-md-2">
                         <div class="cart-item-image">
-                            Image
+                            <i class="bi bi-image" style="font-size: 1.5rem;"></i>
                         </div>
                     </div>
 
                     <div class="col-md-4">
                         <h5 th:text="${item.appliance.name}">Product Name</h5>
                         <p class="text-muted mb-1">
-                            Model: <span th:text="${item.appliance.model}"></span>
+                            Model: <span th:text="${item.appliance.model}">Model</span>
                         </p>
                         <p class="text-muted mb-1">
-                            Category: <span th:text="${item.appliance.category.name}"></span>
+                            Category: <span th:text="${item.appliance.category.name}">Category</span>
+                        </p>
+                        <p class="text-muted mb-1">
+                            In Stock: <span th:text="${item.appliance.stockQuantity}">0</span>
                         </p>
                         <p class="price mb-0">
-                            $<span th:text="${item.appliance.price}">0.00</span>
+                            $<span th:text="${#numbers.formatDecimal(item.appliance.price, 1, 2)}">0.00</span>
                         </p>
+
+                        <!-- Stock warning -->
+                        <div th:if="${item.quantity > item.appliance.stockQuantity}" class="stock-warning">
+                            <i class="bi bi-exclamation-triangle"></i>
+                            Only <strong th:text="${item.appliance.stockQuantity}">0</strong> items available
+                        </div>
                     </div>
 
                     <div class="col-md-3">
                         <form method="post" th:action="@{/cart/update}">
                             <input type="hidden" name="applianceId" th:value="${item.appliance.id}">
-                            <input type="hidden" name="clientId" value="1">
                             <div class="quantity-control">
-                                <button type="submit" name="action" value="decrease" class="btn btn-outline-secondary">
+                                <button type="submit"
+                                        name="action"
+                                        value="decrease"
+                                        class="btn btn-outline-secondary"
+                                        th:disabled="${item.quantity <= 1}">
                                     <i class="bi bi-dash"></i>
                                 </button>
-                                <input type="text" th:value="${item.quantity}" readonly>
-                                <button type="submit" name="action" value="increase" class="btn btn-outline-secondary">
+                                <input type="text"
+                                       th:value="${item.quantity}"
+                                       readonly
+                                       th:classappend="${item.quantity > item.appliance.stockQuantity} ? 'text-danger border-danger' : ''">
+                                <button type="submit"
+                                        name="action"
+                                        value="increase"
+                                        class="btn btn-outline-secondary"
+                                        th:disabled="${item.quantity >= item.appliance.stockQuantity}">
                                     <i class="bi bi-plus"></i>
                                 </button>
                             </div>
@@ -157,12 +205,10 @@
 
                     <div class="col-md-3 text-end">
                         <h5 class="price mb-3">
-                            $<span
-                                th:text="${#numbers.formatDecimal(item.appliance.price * item.quantity, 1, 2)}">0.00</span>
+                            $<span th:text="${#numbers.formatDecimal(item.appliance.price * item.quantity, 1, 2)}">0.00</span>
                         </h5>
                         <form method="post" th:action="@{/cart/remove}" style="display: inline;">
                             <input type="hidden" name="applianceId" th:value="${item.appliance.id}">
-                            <input type="hidden" name="clientId" value="1">
                             <button type="submit" class="btn btn-danger btn-sm">
                                 <i class="bi bi-trash"></i> Remove
                             </button>
@@ -193,15 +239,23 @@
                     <h5 class="price" th:text="'$' + ${#numbers.formatDecimal(totalAmount, 1, 2)}">$0.00</h5>
                 </div>
 
+                <!-- Check availability before checkout -->
+                <div th:if="${hasInsufficientStock}" class="alert alert-warning mb-3">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Some items in your cart exceed available stock. Please adjust quantities before checkout.
+                </div>
+
                 <form method="post" action="/orders/checkout">
-                    <input type="hidden" name="clientId" value="1">
-                    <button type="submit" class="btn btn-success w-100 mb-2">
-                        <i class="bi bi-check-circle"></i> Proceed to Checkout
+                    <button type="submit"
+                            class="btn btn-success w-100 mb-2"
+                            th:disabled="${hasInsufficientStock}">
+                        <i class="bi bi-check-circle"></i>
+                        <span th:if="${hasInsufficientStock}">Cannot Checkout</span>
+                        <span th:unless="${hasInsufficientStock}">Proceed to Checkout</span>
                     </button>
                 </form>
 
                 <form method="post" action="/cart/clear">
-                    <input type="hidden" name="clientId" value="1">
                     <button type="submit" class="btn btn-outline-danger w-100">
                         <i class="bi bi-trash"></i> Clear Cart
                     </button>
@@ -212,5 +266,39 @@
 </main>
 
 <div th:insert="~{footer::footer}"></div>
+
+<script>
+    // Add confirmation for remove actions
+    document.addEventListener('DOMContentLoaded', function() {
+        const removeButtons = document.querySelectorAll('form[th\\:action*="/cart/remove"] button');
+        removeButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                if (!confirm('Are you sure you want to remove this item from your cart?')) {
+                    e.preventDefault();
+                }
+            });
+        });
+
+        const clearButton = document.querySelector('form[action="/cart/clear"] button');
+        if (clearButton) {
+            clearButton.addEventListener('click', function(e) {
+                if (!confirm('Are you sure you want to clear your entire cart?')) {
+                    e.preventDefault();
+                }
+            });
+        }
+    });
+
+    // Auto-submit forms on quantity button click with loading state
+    document.querySelectorAll('.quantity-control form').forEach(form => {
+        form.addEventListener('submit', function(e) {
+            const button = e.submitter;
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = '<i class="bi bi-arrow-repeat spinner-border spinner-border-sm"></i>';
+            }
+        });
+    });
+</script>
 </body>
 </html>

@@ -2,7 +2,6 @@
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <!-- Latest compiled JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/lux/bootstrap.min.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.1.0/css/flag-icon.min.css" rel="stylesheet">
@@ -31,6 +30,11 @@
             margin-bottom: 15px;
         }
 
+        .price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #28a745;
+        }
 
         .filter-sidebar {
             background-color: #f8f9fa;
@@ -147,7 +151,6 @@
 </header>
 
 <div th:insert="~{header::cart}"></div>
-
 
 
 <main class="container-fluid mt-4">
@@ -280,68 +283,83 @@
 
                         <p><strong>Category:</strong> <span th:text="${appliance.categoryName}">Category</span></p>
                         <p><strong>Model:</strong> <span th:text="${appliance.model}">Model</span></p>
-                        <p><strong>Manufacturer:</strong> <span th:text="${appliance.manufacturerName}">Manufacturer</span></p>
+                        <p><strong>Manufacturer:</strong> <span
+                                th:text="${appliance.manufacturerName}">Manufacturer</span></p>
                         <p><strong>Power:</strong> <span th:text="${appliance.power}">Power</span></p>
                         <p><strong>Description:</strong> <span th:text="${appliance.description}">Description</span></p>
-                        <p><strong>Characteristics:</strong> <span th:text="${appliance.characteristic}">Characteristics</span></p>
+                        <p><strong>Characteristics:</strong> <span
+                                th:text="${appliance.characteristic}">Characteristics</span></p>
                         <p><strong>In Stock:</strong> <span th:text="${appliance.stockQuantity}">Stock</span></p>
-                        <p><strong>Price:</strong> <span th:text="${#numbers.formatDecimal(appliance.price, 1, 2)}"></span> UAH</p>
+
+                        <p class="price mb-0">
+                            $<span th:text="${appliance.price}">0.00</span>
+                        </p>
 
 
-                        <form method="post" action="/cart/add">
-                            <input type="hidden" name="applianceId" th:value="${appliance.id}">
-                            <input type="hidden" name="clientId" value="1">
-                            <button class="btn btn-success" type="submit">Add to Cart</button>
-                        </form>
+                        <div class="add-to-cart-form">
+                            <form method="post" th:action="@{/cart/add}"
+                                  th:if="${@securityUtils.getCurrentClient() != null}">
+                                <input type="hidden" name="applianceId" th:value="${appliance.id}">
+                                <button class="btn btn-success w-100" type="submit"
+                                        th:disabled="${appliance.stockQuantity == 0}">
+                                    <i class="bi bi-cart-plus"></i>
+                                    <span th:text="${appliance.stockQuantity == 0} ? 'Out of Stock' : 'Add to Cart'"></span>
+                                </button>
+                            </form>
+                            <a th:href="@{/login}"
+                               class="btn btn-primary w-100"
+                               th:if="${@securityUtils.getCurrentClient() == null}">
+                                <i class="bi bi-box-arrow-in-right"></i> Login to Add to Cart
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
-    </div>
-    <div class="pagination-container" th:if="${totalPages > 1}">
-        <div class="pagination-info">
+        <div class="pagination-container" th:if="${totalPages > 1}">
+            <div class="pagination-info">
                     <span>Showing
                         <strong th:text="${currentPage * pageSize + 1}">1</strong> to
                         <strong th:text="${(currentPage + 1) * pageSize > totalItems ? totalItems : (currentPage + 1) * pageSize}">12</strong>
                         of <strong th:text="${totalItems}">100</strong> results
                     </span>
-        </div>
-        <nav>
-            <ul class="pagination mb-0">
-                <!-- Previous -->
-                <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
-                    <a class="page-link"
-                       th:href="@{/appliances(page=${currentPage - 1}, size=${pageSize}, manufacturerId=${selectedManufacturerId}, categoryId=${selectedCategoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, search=${search}, sortBy=${sortBy})}"
-                       th:unless="${currentPage == 0}">
-                        <i class="bi bi-chevron-left"></i> Previous
-                    </a>
-                    <span class="page-link" th:if="${currentPage == 0}">
+            </div>
+            <nav>
+                <ul class="pagination mb-0">
+                    <!-- Previous -->
+                    <li class="page-item" th:classappend="${currentPage == 0} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/appliances(page=${currentPage - 1}, size=${pageSize}, manufacturerId=${selectedManufacturerId}, categoryId=${selectedCategoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, search=${search}, sortBy=${sortBy})}"
+                           th:unless="${currentPage == 0}">
+                            <i class="bi bi-chevron-left"></i> Previous
+                        </a>
+                        <span class="page-link" th:if="${currentPage == 0}">
                                 <i class="bi bi-chevron-left"></i> Previous
                             </span>
-                </li>
-
-                <th:block
-                        th:each="pageNum : ${#numbers.sequence(currentPage - 2 < 0 ? 0 : currentPage - 2, currentPage + 2 >= totalPages ? totalPages - 1 : currentPage + 2)}">
-                    <li class="page-item" th:classappend="${pageNum == currentPage} ? 'active'">
-                        <a class="page-link"
-                           th:href="@{/appliances(page=${pageNum}, size=${pageSize}, manufacturerId=${selectedManufacturerId}, categoryId=${selectedCategoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, search=${search}, sortBy=${sortBy})}"
-                           th:text="${pageNum + 1}">1</a>
                     </li>
-                </th:block>
 
-                <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
-                    <a class="page-link"
-                       th:href="@{/appliances(page=${currentPage + 1}, size=${pageSize}, manufacturerId=${selectedManufacturerId}, categoryId=${selectedCategoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, search=${search}, sortBy=${sortBy})}"
-                       th:unless="${currentPage + 1 >= totalPages}">
-                        Next <i class="bi bi-chevron-right"></i>
-                    </a>
-                    <span class="page-link" th:if="${currentPage + 1 >= totalPages}">
+                    <th:block
+                            th:each="pageNum : ${#numbers.sequence(currentPage - 2 < 0 ? 0 : currentPage - 2, currentPage + 2 >= totalPages ? totalPages - 1 : currentPage + 2)}">
+                        <li class="page-item" th:classappend="${pageNum == currentPage} ? 'active'">
+                            <a class="page-link"
+                               th:href="@{/appliances(page=${pageNum}, size=${pageSize}, manufacturerId=${selectedManufacturerId}, categoryId=${selectedCategoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, search=${search}, sortBy=${sortBy})}"
+                               th:text="${pageNum + 1}">1</a>
+                        </li>
+                    </th:block>
+
+                    <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
+                        <a class="page-link"
+                           th:href="@{/appliances(page=${currentPage + 1}, size=${pageSize}, manufacturerId=${selectedManufacturerId}, categoryId=${selectedCategoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, search=${search}, sortBy=${sortBy})}"
+                           th:unless="${currentPage + 1 >= totalPages}">
+                            Next <i class="bi bi-chevron-right"></i>
+                        </a>
+                        <span class="page-link" th:if="${currentPage + 1 >= totalPages}">
                                 Next <i class="bi bi-chevron-right"></i>
                             </span>
-                </li>
-            </ul>
-        </nav>
+                    </li>
+                </ul>
+            </nav>
+        </div>
     </div>
 </main>
 <script>
@@ -349,21 +367,16 @@
     function applySorting() {
         const sortSelect = document.getElementById('sortSelect');
         const hiddenSortBy = document.getElementById('hiddenSortBy');
-
         hiddenSortBy.value = sortSelect.value;
-
         document.getElementById('filterForm').submit();
     }
 
     function clearFilters() {
         document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
-
         document.getElementById('minPrice').value = '';
         document.getElementById('maxPrice').value = '';
-
         document.getElementById('sortSelect').value = '';
         document.getElementById('hiddenSortBy').value = '';
-
         window.location.href = '/appliances';
     }
 
@@ -373,46 +386,29 @@
         window.location.href = url.toString();
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
-        updateCartCount();
 
-        document.querySelectorAll('.add-to-cart-btn').forEach(button => {
-            button.addEventListener('click', function () {
-                const applianceId = this.getAttribute('data-id');
-                addToCart(applianceId);
+
+    // Auto-submit filter form when checkbox changes
+    document.addEventListener('DOMContentLoaded', function () {
+        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function () {
+                this.form.submit();
+            });
+        });
+
+        // Auto-submit price filters when Enter is pressed
+        const priceInputs = document.querySelectorAll('#minPrice, #maxPrice');
+        priceInputs.forEach(input => {
+            input.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('filterForm').submit();
+                }
             });
         });
     });
 
-    function addToCart(applianceId) {
 
-        fetch('/cart/add', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-            },
-            body: `applianceId=${applianceId}&clientId=${clientId}`
-        })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    document.getElementById('cartBadge').textContent = data.totalItems;
-                    alert('Product added to cart!');
-                } else {
-                    alert(data.error);
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Error adding product to cart');
-            });
-
-        function handleAddToCart(event, form) {
-
-            return true;
-        }
-
-    }
 </script>
 <div th:insert="~{footer::footer}"></div>
 </body>

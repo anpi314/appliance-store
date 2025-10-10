@@ -23,7 +23,6 @@ public class ApplianceServiceImpl implements ApplianceService {
 
     private final ApplianceRepository applianceRepository;
 
-    @Autowired
     public ApplianceServiceImpl(ApplianceRepository applianceRepository) {
         this.applianceRepository = applianceRepository;
     }
@@ -68,7 +67,6 @@ public class ApplianceServiceImpl implements ApplianceService {
     }
 
 
-
     private Sort parseSortParameter(String sortBy) {
         if (sortBy == null || sortBy.isEmpty()) {
             return Sort.unsorted();
@@ -81,22 +79,10 @@ public class ApplianceServiceImpl implements ApplianceService {
             case "price_desc" -> Sort.by(Sort.Direction.DESC, "price");
             case "stock_asc" -> Sort.by(Sort.Direction.ASC, "stockQuantity");
             case "stock_desc" -> Sort.by(Sort.Direction.DESC, "stockQuantity");
-            default -> Sort.unsorted();
+            default -> Sort.by(Sort.Direction.ASC, "id");
         };
     }
 
-
-    public List<Appliance> getAllAppliancesSorted(String sortBy) {
-        return switch (sortBy) {
-            case "name_asc" -> applianceRepository.findAllByOrderByNameAsc();
-            case "name_desc" -> applianceRepository.findAllByOrderByNameDesc();
-            case "price_asc" -> applianceRepository.findAllByOrderByPriceAsc();
-            case "price_desc" -> applianceRepository.findAllByOrderByPriceDesc();
-            case "stock_asc" -> applianceRepository.findAllByOrderByStockQuantityAsc();
-            case "stock_desc" -> applianceRepository.findAllByOrderByStockQuantityDesc();
-            default -> applianceRepository.findAll();
-        };
-    }
 
     @Override
     public Appliance save(Appliance appliance) {

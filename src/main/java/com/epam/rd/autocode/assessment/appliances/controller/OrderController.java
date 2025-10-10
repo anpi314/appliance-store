@@ -3,6 +3,7 @@ package com.epam.rd.autocode.assessment.appliances.controller;
 import com.epam.rd.autocode.assessment.appliances.entity.Orders;
 import com.epam.rd.autocode.assessment.appliances.service.CartService;
 import com.epam.rd.autocode.assessment.appliances.service.OrderService;
+import com.epam.rd.autocode.assessment.appliances.util.SecurityUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -16,49 +17,48 @@ public class OrderController {
 
     private final CartService cartService;
     private final OrderService orderService;
-    public OrderController(CartService cartService, OrderService orderService) {
+    private final SecurityUtils securityUtils;
+    public OrderController(CartService cartService, OrderService orderService, SecurityUtils securityUtils) {
         this.cartService = cartService;
         this.orderService = orderService;
+        this.securityUtils = securityUtils;
     }
 
     @GetMapping
-    public String viewOrders(@RequestParam(defaultValue = "1") Long clientId, Model model) {
+    public String viewOrders(Model model) {
+        Long clientId = securityUtils.getCurrentClientId();
         List<Orders> orders = orderService.getOrdersByClientId(clientId);
         model.addAttribute("orders", orders);
         return "order/orders";
     }
 
+
     @PostMapping("/checkout")
-    public String checkout(@RequestParam Long clientId, RedirectAttributes redirectAttributes) {
+    public String checkout(RedirectAttributes redirectAttributes) {
         try {
+            Long clientId = securityUtils.getCurrentClientId();
             Orders order = orderService.createOrderFromCart(clientId);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Order #" + order.getId() + " has been placed successfully!");
-            return "redirect:/orders?clientId=" + clientId;
+            return "redirect:/orders";
         } catch (Exception e) {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Failed to create order: " + e.getMessage());
-            return "redirect:/cart?clientId=" + clientId;
+            return "redirect:/cart";
         }
     }
 
-    @GetMapping("/{orderId}")
-    public String viewOrderDetails(@PathVariable Long orderId,
-                                   @RequestParam(defaultValue = "1") Long clientId,
-                                   Model model) {
-        Orders order = orderService.getOrderById(orderId);
 
-        if (!order.getClient().getId().equals(clientId)) {
-            throw new RuntimeException("Access denied");
-        }
-
-        model.addAttribute("order", order);
-        return "order/orderDetail";}
     @PostMapping("/{orderId}/cancel")
-    public String cancelOrder(@PathVariable Long orderId,
-                              @RequestParam Long clientId,
-                              RedirectAttributes redirectAttributes) {
+    public String cancelOrder(@PathVariable Long orderId, RedirectAttributes redirectAttributes) {
         try {
+            Long clientId = securityUtils.getCurrentClientId();
+            Orders order = orderService.getOrderById(orderId);
+
+            if (!order.getClient().getId().equals(clientId)) {
+                throw new RuntimeException("Access denied");
+            }
+
             orderService.cancelOrder(orderId);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Order #" + orderId + " has been cancelled");
@@ -66,6 +66,6 @@ public class OrderController {
             redirectAttributes.addFlashAttribute("errorMessage",
                     "Failed to cancel order: " + e.getMessage());
         }
-        return "redirect:/orders?clientId=" + clientId;
+        return "redirect:/orders";
     }
 }

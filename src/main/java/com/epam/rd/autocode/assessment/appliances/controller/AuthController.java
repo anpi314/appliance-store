@@ -1,8 +1,12 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
+import com.epam.rd.autocode.assessment.appliances.entity.Client;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -70,4 +74,32 @@ public class AuthController {
         return "auth/login";
     }
 
+
+    @PostMapping("/login")
+    public String loginClient(@RequestParam String email,
+                              @RequestParam String password,
+                              HttpSession session,
+                              RedirectAttributes redirectAttributes) {
+
+        try {
+            Client client = clientService.authenticate(email, password);
+            session.setAttribute("client", client);
+            System.out.println("Client logged in: " + client.getId() + " - " + client.getEmail());
+            redirectAttributes.addFlashAttribute("successMessage", "Welcome back, " + client.getName() + "!");
+            return "redirect:/appliances";
+        } catch (RuntimeException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+            return "redirect:/login?error";
+        }
+    }
+
+
+    @PostMapping("/logout")
+    public String logout(HttpSession session, RedirectAttributes redirectAttributes) {
+        session.removeAttribute("client");
+        session.invalidate();
+        redirectAttributes.addFlashAttribute("successMessage", "You have been logged out successfully");
+        return "redirect:/login?logout";
+
+    }
 }

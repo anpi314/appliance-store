@@ -9,7 +9,6 @@ import java.util.Optional;
 public interface ApplianceService {
     public List<Appliance> findAll();
 
-    public List<Appliance> getAllAppliancesSorted(String sortBy);
 
     Page<Appliance> findAllWithFiltersAndSort(List<Long> manufacturerId,
                                               List<Long> categoryId,
@@ -19,6 +18,7 @@ public interface ApplianceService {
                                               String sortBy,
                                               int page,
                                               int size);
+
     public Appliance save(Appliance appliance);
 
     public Optional<Appliance> findById(Long id);
