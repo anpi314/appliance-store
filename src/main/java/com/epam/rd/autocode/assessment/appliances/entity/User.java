@@ -19,7 +19,6 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotBlank
     @Column(name = "name", nullable = false, unique = true)
     @Size(min = 3, max = 30, message = "Name should be between 3 and 30 characters")
     private String name;

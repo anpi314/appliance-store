@@ -388,27 +388,6 @@
 
 
 
-    // Auto-submit filter form when checkbox changes
-    document.addEventListener('DOMContentLoaded', function () {
-        const checkboxes = document.querySelectorAll('input[type="checkbox"]');
-        checkboxes.forEach(checkbox => {
-            checkbox.addEventListener('change', function () {
-                this.form.submit();
-            });
-        });
-
-        // Auto-submit price filters when Enter is pressed
-        const priceInputs = document.querySelectorAll('#minPrice, #maxPrice');
-        priceInputs.forEach(input => {
-            input.addEventListener('keypress', function (e) {
-                if (e.key === 'Enter') {
-                    document.getElementById('filterForm').submit();
-                }
-            });
-        });
-    });
-
-
 </script>
 <div th:insert="~{footer::footer}"></div>
 </body>

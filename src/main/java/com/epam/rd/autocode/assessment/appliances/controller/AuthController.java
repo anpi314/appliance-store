@@ -1,12 +1,11 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
+import com.epam.rd.autocode.assessment.appliances.dto.ClientRegistrationDTO;
 import com.epam.rd.autocode.assessment.appliances.entity.Client;
 import com.epam.rd.autocode.assessment.appliances.service.ClientService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -30,31 +29,36 @@ public class AuthController {
         return "redirect:/login";
     }
 
+
     @GetMapping("/register")
-    public String showRegistrationForm() {
+    public String showRegistrationForm(Model model) {
+        model.addAttribute("clientRegistration", new ClientRegistrationDTO());
         return "auth/register";
     }
 
     @PostMapping("/register")
-    public String registerClient(@RequestParam String email,
-                                 @RequestParam String name,
-                                 @RequestParam String password,
+    public String registerClient(@Valid @ModelAttribute("clientRegistration") ClientRegistrationDTO registrationDTO,
+                                 BindingResult bindingResult,
                                  @RequestParam String confirmPassword,
-                                 @RequestParam(required = false) String card,
+                                 Model model,
                                  RedirectAttributes redirectAttributes) {
 
-        if (!password.equals(confirmPassword)) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Passwords do not match");
-            return "redirect:/register";
+        if (bindingResult.hasErrors()) {
+            return "auth/register";
+        }
+
+        if (!registrationDTO.getPassword().equals(confirmPassword)) {
+            model.addAttribute("errorMessage", "Passwords do not match");
+            return "auth/register";
         }
 
         try {
-            clientService.registerClient(email, name, password, card);
+            clientService.registerClient(registrationDTO);
             redirectAttributes.addFlashAttribute("successMessage", "Registration successful! Please login.");
             return "redirect:/login";
         } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/register";
+            model.addAttribute("errorMessage", e.getMessage());
+            return "auth/register";
         }
     }
 
@@ -93,13 +97,9 @@ public class AuthController {
         }
     }
 
-
     @PostMapping("/logout")
-    public String logout(HttpSession session, RedirectAttributes redirectAttributes) {
-        session.removeAttribute("client");
-        session.invalidate();
+    public String logout(RedirectAttributes redirectAttributes) {
         redirectAttributes.addFlashAttribute("successMessage", "You have been logged out successfully");
         return "redirect:/login?logout";
-
     }
 }
