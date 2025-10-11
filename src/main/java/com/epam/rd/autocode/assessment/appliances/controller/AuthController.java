@@ -85,17 +85,15 @@ public class AuthController {
                               HttpSession session,
                               RedirectAttributes redirectAttributes) {
 
-        try {
+
             Client client = clientService.authenticate(email, password);
             session.setAttribute("client", client);
             System.out.println("Client logged in: " + client.getId() + " - " + client.getEmail());
             redirectAttributes.addFlashAttribute("successMessage", "Welcome back, " + client.getName() + "!");
             return "redirect:/appliances";
-        } catch (RuntimeException e) {
-            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
-            return "redirect:/login?error";
+
         }
-    }
+
 
     @PostMapping("/logout")
     public String logout(RedirectAttributes redirectAttributes) {

@@ -3,6 +3,8 @@ package com.epam.rd.autocode.assessment.appliances.service.impl;
 import com.epam.rd.autocode.assessment.appliances.entity.Appliance;
 import com.epam.rd.autocode.assessment.appliances.entity.CartItem;
 import com.epam.rd.autocode.assessment.appliances.entity.Client;
+import com.epam.rd.autocode.assessment.appliances.exception.InsufficientStockException;
+import com.epam.rd.autocode.assessment.appliances.exception.ResourceNotFoundException;
 import com.epam.rd.autocode.assessment.appliances.repository.ApplianceRepository;
 import com.epam.rd.autocode.assessment.appliances.repository.CartItemRepository;
 import com.epam.rd.autocode.assessment.appliances.repository.ClientRepository;
@@ -34,13 +36,13 @@ public class CartServiceImpl implements CartService {
     @Override
     public int addToCart(Long clientId, Long applianceId) {
         Client client = clientRepository.findById(clientId)
-                .orElseThrow(() -> new RuntimeException("Client not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Client not found"));
 
         Appliance appliance = applianceRepository.findById(applianceId)
-                .orElseThrow(() -> new RuntimeException("Appliance not found with id:" + applianceId));
+                .orElseThrow(() -> new ResourceNotFoundException("Appliance not found with id: " + applianceId));
 
         if (appliance.getStockQuantity() <= 0) {
-            throw new RuntimeException("Appliance is out of stock");
+            throw new InsufficientStockException("Appliance is out of stock");
         }
 
         Optional<CartItem> existingItem = cartItemRepository
@@ -50,7 +52,7 @@ public class CartServiceImpl implements CartService {
             CartItem item = existingItem.get();
 
             if (item.getQuantity() + 1 > appliance.getStockQuantity()) {
-                throw new RuntimeException("Not enough stock available");
+                throw new InsufficientStockException("Appliance is out of stock");
             }
 
             item.setQuantity(item.getQuantity() + 1);
@@ -65,6 +67,7 @@ public class CartServiceImpl implements CartService {
 
         return getTotalItems(clientId);
     }
+
     @Override
     public void removeFromCart(Long clientId, Long applianceId) {
         cartItemRepository.deleteByClientIdAndApplianceId(clientId, applianceId);
@@ -74,13 +77,13 @@ public class CartServiceImpl implements CartService {
     public void updateQuantity(Long clientId, Long applianceId, String action) {
         CartItem cartItem = cartItemRepository
                 .findByClientIdAndApplianceId(clientId, applianceId)
-                .orElseThrow(() -> new RuntimeException("Cart item not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Cart item not found"));
 
         Appliance appliance = cartItem.getAppliance();
 
         if ("increase".equals(action)) {
             if (cartItem.getQuantity() + 1 > appliance.getStockQuantity()) {
-                throw new RuntimeException("Not enough stock available");
+                throw new InsufficientStockException("Not enough stock available");
             }
             cartItem.setQuantity(cartItem.getQuantity() + 1);
         } else if ("decrease".equals(action)) {

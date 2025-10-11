@@ -54,28 +54,36 @@
         <p>Create your account</p>
     </div>
 
-    <!-- Success Message -->
     <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="bi bi-check-circle"></i> <span th:text="${successMessage}"></span>
+        <i class="bi bi-check-circle"></i>
+        <span th:text="${successMessage}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 
     <!-- Error Message -->
     <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
-        <i class="bi bi-exclamation-triangle"></i> <span th:text="${errorMessage}"></span>
+        <i class="bi bi-exclamation-triangle"></i>
+        <span th:text="${errorMessage}"></span>
         <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
 
-    <form method="post" action="/register">
+
+    <form method="post"
+          th:action="@{/register}"
+          th:object="${clientRegistration}">
         <!-- Email -->
         <div class="mb-3">
             <label for="email" class="form-label">Email</label>
             <input type="email"
                    class="form-control"
                    id="email"
-                   name="email"
+                   th:field="*{email}"
+                   th:classappend="${#fields.hasErrors('email')} ? 'is-invalid' : ''"
                    placeholder="Enter your email"
                    required>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">
+                Email error
+            </div>
         </div>
 
         <!-- Name -->
@@ -84,9 +92,13 @@
             <input type="text"
                    class="form-control"
                    id="name"
-                   name="name"
+                   th:field="*{name}"
+                   th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''"
                    placeholder="Enter your name"
                    required>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">
+                Name error
+            </div>
         </div>
 
         <!-- Password -->
@@ -95,10 +107,14 @@
             <input type="password"
                    class="form-control"
                    id="password"
-                   name="password"
+                   th:field="*{password}"
+                   th:classappend="${#fields.hasErrors('password')} ? 'is-invalid' : ''"
                    placeholder="Enter password"
-                   minlength="4"
+                   minlength="6"
                    required>
+            <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">
+                Password error
+            </div>
         </div>
 
         <!-- Confirm Password -->
@@ -109,10 +125,9 @@
                    id="confirmPassword"
                    name="confirmPassword"
                    placeholder="Confirm password"
-                   minlength="4"
+                   minlength="6"
                    required>
         </div>
-
         <button type="submit" class="btn btn-primary btn-register">
             Register
         </button>
