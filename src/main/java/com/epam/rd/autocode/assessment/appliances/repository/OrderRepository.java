@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<Orders, Long>  {
@@ -20,6 +21,13 @@ public interface OrderRepository extends JpaRepository<Orders, Long>  {
 
     List<Orders> findByStatus(OrderStatus status);
 
+    @Query("SELECT " +
+            "COUNT(o) as total, " +
+            "SUM(CASE WHEN o.status = 'PROCESSING' THEN 1 ELSE 0 END) as processing, " +
+            "SUM(CASE WHEN o.status = 'CONFIRMED' THEN 1 ELSE 0 END) as confirmed, " +
+            "SUM(CASE WHEN o.status = 'CANCELLED' THEN 1 ELSE 0 END) as cancelled " +
+            "FROM Orders o")
+    Map<String, Object> getOrderStatistics();
     List<Orders> findByClientIdAndStatus(Long clientId, OrderStatus status);
 
     Long countByClientId(Long clientId);

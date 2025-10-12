@@ -34,4 +34,6 @@ public interface CartItemRepository extends JpaRepository<CartItem, Long> {
     @Query("SELECT SUM(ci.quantity) FROM CartItem ci WHERE ci.client.id = :clientId")
     Integer getTotalQuantityByClientId(Long clientId);
 
+
+
 }

@@ -34,6 +34,7 @@ public class OrderController {
         Long clientId = securityUtils.getCurrentClientId();
         List<Orders> orders = orderService.getOrdersByClientId(clientId);
         model.addAttribute("orders", orders);
+        model.addAttribute("isEmployeeView", false);
         return "order/orders";
     }
 
@@ -78,8 +79,16 @@ public class OrderController {
     @PreAuthorize("hasRole('EMPLOYEE')")
     public String viewAllOrders(Model model) {
         List<Orders> orders = orderService.getAllOrders();
-        addOrderStatisticsToModel(model, orders);
+        Map<String, Object> statistics = orderService.getOrderStatistics();
+        List<Long> processingOrderIds = orders.stream()
+                .filter(order -> order.getStatus() == OrderStatus.PROCESSING)
+                .map(Orders::getId)
+                .collect(Collectors.toList());
+
         model.addAttribute("orders", orders);
+        model.addAttribute("statistics", statistics);
+        model.addAttribute("processingOrderIds", processingOrderIds);
+        model.addAttribute("hasProcessingOrders", !processingOrderIds.isEmpty());
         model.addAttribute("statuses", OrderStatus.values());
         model.addAttribute("isEmployeeView", true);
         return "order/employeeOrder";
@@ -90,7 +99,7 @@ public class OrderController {
     public String viewOrdersByStatus(@PathVariable OrderStatus status, Model model) {
         List<Orders> orders = orderService.getOrdersByStatus(status);
         List<Orders> allOrders = orderService.getAllOrders();
-        addOrderStatisticsToModel(model, allOrders);
+        Map<String, Object> statistics = orderService.getOrderStatistics();
         model.addAttribute("orders", orders);
         model.addAttribute("currentStatus", status);
         model.addAttribute("statuses", OrderStatus.values());
@@ -139,43 +148,6 @@ public class OrderController {
         }
         return "redirect:/orders/all";
     }
-    private void addOrderStatisticsToModel(Model model, List<Orders> orders) {
-        Map<OrderStatus, Long> statusCounts = orders.stream()
-                .collect(Collectors.groupingBy(Orders::getStatus, Collectors.counting()));
-
-        OrderStatistics statistics = new OrderStatistics();
-        statistics.setTotal(orders.size());
-        statistics.setProcessing(statusCounts.getOrDefault(OrderStatus.PROCESSING, 0L).intValue());
-        statistics.setConfirmed(statusCounts.getOrDefault(OrderStatus.CONFIRMED, 0L).intValue());
-        statistics.setCancelled(statusCounts.getOrDefault(OrderStatus.CANCELLED, 0L).intValue());
-
-        model.addAttribute("statistics", statistics);
-
-        List<Long> processingOrderIds = orders.stream()
-                .filter(order -> order.getStatus() == OrderStatus.PROCESSING)
-                .map(Orders::getId)
-                .collect(Collectors.toList());
-
-        model.addAttribute("hasProcessingOrders", !processingOrderIds.isEmpty());
-        model.addAttribute("processingOrderIds", processingOrderIds);
-    }
-
-    public static class OrderStatistics {
-        private int total;
-        private int processing;
-        private int confirmed;
-        private int cancelled;
-
-
-        public int getTotal() { return total; }
-        public void setTotal(int total) { this.total = total; }
-        public int getProcessing() { return processing; }
-        public void setProcessing(int processing) { this.processing = processing; }
-        public int getConfirmed() { return confirmed; }
-        public void setConfirmed(int confirmed) { this.confirmed = confirmed; }
-        public int getCancelled() { return cancelled; }
-        public void setCancelled(int cancelled) { this.cancelled = cancelled; }
-    }
 
     @PostMapping("/batch-confirm")
     @PreAuthorize("hasRole('EMPLOYEE')")
@@ -192,7 +164,6 @@ public class OrderController {
                     orderService.confirmOrder(orderId);
                     confirmedCount++;
                 } catch (NumberFormatException e) {
-                    // Пропускаем некорректные ID
                 }
             }
 

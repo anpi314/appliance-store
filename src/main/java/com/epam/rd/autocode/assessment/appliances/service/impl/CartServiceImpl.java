@@ -8,6 +8,7 @@ import com.epam.rd.autocode.assessment.appliances.exception.ResourceNotFoundExce
 import com.epam.rd.autocode.assessment.appliances.repository.ApplianceRepository;
 import com.epam.rd.autocode.assessment.appliances.repository.CartItemRepository;
 import com.epam.rd.autocode.assessment.appliances.repository.ClientRepository;
+import com.epam.rd.autocode.assessment.appliances.repository.OrderRepository;
 import com.epam.rd.autocode.assessment.appliances.service.CartService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,11 +27,14 @@ public class CartServiceImpl implements CartService {
 
     private final ClientRepository clientRepository;
 
+
+
     @Autowired
     public CartServiceImpl(CartItemRepository cartItemRepository, ApplianceRepository applianceRepository, ClientRepository clientRepository) {
         this.cartItemRepository = cartItemRepository;
         this.applianceRepository = applianceRepository;
         this.clientRepository = clientRepository;
+
     }
 
     @Override
@@ -107,6 +111,8 @@ public class CartServiceImpl implements CartService {
                         .multiply(BigDecimal.valueOf(item.getQuantity())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
+
+
 
     public void clearCart(Long clientId) {
         cartItemRepository.deleteByClientId(clientId);

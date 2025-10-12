@@ -4,11 +4,13 @@ import com.epam.rd.autocode.assessment.appliances.entity.OrderStatus;
 import com.epam.rd.autocode.assessment.appliances.entity.Orders;
 
 import java.util.List;
+import java.util.Map;
 
 
 public interface OrderService {
     public List<Orders> getOrdersByClientId(Long clientId);
 
+    public Map<String, Object> getOrderStatistics();
     public Orders createOrderFromCart(Long clientId);
 
     public Orders getOrderById(Long orderId);

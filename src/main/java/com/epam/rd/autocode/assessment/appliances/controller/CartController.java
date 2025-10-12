@@ -8,6 +8,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
@@ -35,7 +36,7 @@ public class CartController {
         model.addAttribute("cartItems", cartItems);
         model.addAttribute("totalAmount", cartService.calculateTotal(clientId));
         model.addAttribute("hasInsufficientStock", hasInsufficientStock);
-
+        model.addAttribute("isEmployeeView", false);
         return "cart/cart";
     }
 

@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @Transactional
@@ -76,6 +77,11 @@ public class OrderServiceImpl implements OrderService {
 
     public List<Orders> getOrdersByClientId(Long clientId) {
         return orderRepository.findByClientIdOrderByIdDesc(clientId);
+    }
+
+    @Override
+    public Map<String, Object> getOrderStatistics() {
+        return orderRepository.getOrderStatistics();
     }
 
     public Orders getOrderById(Long orderId) {

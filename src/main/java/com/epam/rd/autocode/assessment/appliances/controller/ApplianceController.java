@@ -71,7 +71,7 @@ public class ApplianceController {
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("selectedCategoryId", categoryId != null ? categoryId : Collections.emptyList());
         model.addAttribute("selectedManufacturerId", manufacturerId != null ? manufacturerId : Collections.emptyList());
-
+        model.addAttribute("isEmployeeView", false);
         return "appliance/appliances";
     }
 
