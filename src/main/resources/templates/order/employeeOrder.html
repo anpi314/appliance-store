@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/lux/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.6.1/font/bootstrap-icons.css">
+  <title>Order Management</title>
+  <style>
+    .order-card {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      background-color: #fff;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .order-card:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .order-id {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .client-info {
+      color: #666;
+      font-size: 0.9rem;
+    }
+
+    .status-badge {
+      padding: 6px 15px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-processing {
+      background-color: #fff3cd;
+      color: #856404;
+    }
+
+    .status-confirmed {
+      background-color: #d1ecf1;
+      color: #0c5460;
+    }
+
+    .status-cancelled {
+      background-color: #f8d7da;
+      color: #721c24;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .order-item:last-child {
+      border-bottom: none;
+    }
+
+    .item-image {
+      width: 60px;
+      height: 60px;
+      background-color: #f8f9fa;
+      border: 1px dashed #ccc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      font-size: 0.7rem;
+      border-radius: 4px;
+      margin-right: 15px;
+    }
+
+    .order-total {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #28a745;
+    }
+
+    .empty-orders {
+      text-align: center;
+      padding: 80px 20px;
+      color: #6c757d;
+    }
+
+    .empty-orders i {
+      font-size: 6rem;
+      margin-bottom: 20px;
+      color: #dee2e6;
+    }
+
+    .order-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 2px solid #f0f0f0;
+    }
+
+    .stats-card {
+      color: #000000;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin-bottom: 0;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .filter-buttons .btn {
+      margin-right: 5px;
+      margin-bottom: 5px;
+    }
+
+    .action-buttons .btn {
+      margin-left: 5px;
+    }
+
+    .order-date {
+      color: #666;
+      font-size: 0.85rem;
+    }
+
+    .confirm-btn {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .confirm-btn.loading {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .confirm-btn .spinner {
+      display: none;
+      margin-right: 5px;
+    }
+
+    .confirm-btn.loading .spinner {
+      display: inline-block;
+    }
+
+    .quick-actions {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    .select-checkbox {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div th:insert="~{header::header}"></div>
+</header>
+
+<main class="container mt-4 mb-5">
+  <!-- Заголовок и статистика -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-clipboard-data"></i> Order Management</h1>
+    <div>
+      <a href="/appliances" class="btn btn-outline-primary">
+        <i class="bi bi-shop"></i> Back to Store
+      </a>
+    </div>
+  </div>
+
+  <!-- Статистика -->
+  <div class="row mb-4" th:if="${statistics}">
+    <div class="col-md-3">
+      <div class="stats-card text-center">
+        <div class="stat-number" th:text="${statistics.total}">0</div>
+        <div class="stat-label">Total Orders</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stats-card text-center" >
+        <div class="stat-number" th:text="${statistics.processing}">0</div>
+        <div class="stat-label">Processing</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stats-card text-center" >
+        <div class="stat-number" th:text="${statistics.confirmed}">0</div>
+        <div class="stat-label">Confirmed</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="stats-card text-center">
+        <div class="stat-number" th:text="${statistics.cancelled}">0</div>
+        <div class="stat-label">Cancelled</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Уведомления -->
+  <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle"></i> <span th:text="${successMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle"></i> <span th:text="${errorMessage}"></span>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+
+  <!-- Быстрые действия -->
+  <div class="card mb-4" th:if="${hasProcessingOrders}">
+    <div class="card-body">
+      <div class="d-flex gap-2 flex-wrap">
+        <form method="post" th:action="@{/orders/batch-confirm}" style="display: inline;">
+          <input type="hidden" name="orderIds" th:value="${#strings.listJoin(processingOrderIds, ',')}">
+          <button type="submit" class="btn btn-success"
+                  th:onclick="'return confirm(\'Confirm all ' + ${statistics.processing} + ' processing orders?\');'">
+            <i class="bi bi-check-all"></i> Confirm All Order  (<span th:text="${statistics.processing}">0</span>)
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Фильтры -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <h5 class="card-title"><i class="bi bi-funnel"></i> Filter Orders</h5>
+      <div class="filter-buttons">
+        <a th:href="@{/orders/all}"
+           class="btn btn-outline-primary"
+           th:classappend="${currentStatus == null} ? 'active' : ''">
+          All Orders
+        </a>
+        <th:block th:each="status : ${statuses}">
+          <a th:href="@{/orders/all/status/{status}(status=${status})}"
+             class="btn btn-outline-secondary"
+             th:classappend="${currentStatus == status} ? 'active' : ''"
+             th:text="${status}">
+          </a>
+        </th:block>
+      </div>
+    </div>
+  </div>
+
+  <!-- Режим множественного выбора -->
+  <div id="selectModePanel" class="card mb-3 bg-warning bg-opacity-10" style="display: none;">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <strong><i class="bi bi-check-square"></i> Selection Mode</strong>
+          <span class="text-muted ms-2">Select orders to perform batch actions</span>
+        </div>
+        <div>
+          <button class="btn btn-success btn-sm me-2" onclick="confirmSelected()">
+            <i class="bi bi-check-lg"></i> Confirm Selected
+          </button>
+          <button class="btn btn-outline-secondary btn-sm" onclick="toggleSelectMode()">
+            <i class="bi bi-x"></i> Cancel
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Список заказов -->
+  <div th:if="${orders == null or orders.isEmpty()}" class="empty-orders">
+    <i class="bi bi-inbox"></i>
+    <h3>No orders found</h3>
+    <p th:text="${currentStatus != null ? 'No ' + currentStatus + ' orders available.' : 'No orders have been placed yet.'}">
+      No orders available
+    </p>
+  </div>
+
+  <div th:if="${orders != null and !orders.isEmpty()}">
+    <div class="order-card" th:each="order : ${orders}" th:id="'order-' + ${order.id}">
+      <!-- Checkbox для множественного выбора -->
+      <div class="form-check mb-2 select-checkbox">
+        <input class="form-check-input order-select" type="checkbox"
+               th:value="${order.id}" th:id="'select-' + ${order.id}"
+               th:disabled="${order.status.name() != 'PROCESSING'}">
+        <label class="form-check-label" th:for="'select-' + ${order.id}">
+          Select order #<span th:text="${order.id}"></span>
+        </label>
+      </div>
+
+      <div class="order-header">
+        <div>
+          <div class="order-id">
+            <i class="bi bi-receipt"></i> Order #<span th:text="${order.id}"></span>
+          </div>
+          <div class="client-info">
+            <i class="bi bi-person"></i>
+            <span th:text="${order.client.name}"></span>
+            (<span th:text="${order.client.email}"></span>)
+          </div>
+          <div class="order-date" th:if="${order.orderDate}">
+            <i class="bi bi-calendar"></i>
+            <span th:text="${#temporals.format(order.orderDate, 'yyyy-MM-dd HH:mm')}"></span>
+          </div>
+        </div>
+        <div>
+          <span class="status-badge"
+                th:classappend="${order.status.name() == 'PROCESSING'} ? 'status-processing' :
+                               (${order.status.name() == 'CONFIRMED'} ? 'status-confirmed' : 'status-cancelled')"
+                th:text="${order.status}">
+          </span>
+        </div>
+      </div>
+
+      <!-- Товары в заказе -->
+      <div class="order-items mb-3">
+        <div class="order-item" th:each="row : ${order.orderRows}">
+          <div class="item-image">IMG</div>
+          <div class="flex-grow-1">
+            <h6 class="mb-1" th:text="${row.appliance.name}">Product Name</h6>
+            <small class="text-muted">
+              Model: <span th:text="${row.appliance.model}"></span> |
+              Quantity: <span th:text="${row.quantity}"></span>
+            </small>
+          </div>
+          <div class="text-end">
+            <div class="fw-bold">
+              $<span th:text="${#numbers.formatDecimal(row.unitPrice.multiply(T(java.math.BigDecimal).valueOf(row.quantity)), 1, 2)}">0.00</span>
+            </div>
+            <small class="text-muted">
+              $<span th:text="${#numbers.formatDecimal(row.unitPrice, 1, 2)}"></span> each
+            </small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Итого и действия -->
+      <div class="order-footer">
+        <div>
+          <div class="text-muted mb-1">Total Amount:</div>
+          <div class="order-total">
+            $<span th:text="${#numbers.formatDecimal(#aggregates.sum(order.orderRows.![unitPrice.multiply(T(java.math.BigDecimal).valueOf(quantity))]), 1, 2)}">0.00</span>
+          </div>
+        </div>
+        <div class="action-buttons">
+          <!-- Форма подтверждения -->
+          <form th:if="${order.status.name() == 'PROCESSING'}"
+                method="post"
+                th:action="@{/orders/{id}/confirm(id=${order.id})}"
+                style="display: inline;"
+                th:id="'confirm-form-' + ${order.id}"
+                th:onsubmit="'return handleConfirmSubmit(this, ' + ${order.id} + ');'">
+            <button type="submit" class="btn btn-success confirm-btn" th:id="'confirm-btn-' + ${order.id}">
+              <span class="spinner spinner-border spinner-border-sm" role="status"></span>
+              <i class="bi bi-check-lg"></i> Confirm
+            </button>
+          </form>
+
+          <!-- Для PROCESSING и CONFIRMED заказов -->
+          <form th:if="${order.status.name() == 'PROCESSING' or order.status.name() == 'CONFIRMED'}"
+                method="post"
+                th:action="@{/orders/{id}/cancel-by-employee(id=${order.id})}"
+                style="display: inline;"
+                th:onsubmit="'return confirm(\'Are you sure you want to cancel order #' + ${order.id} + '?\');'">
+            <button type="submit" class="btn btn-outline-danger">
+              <i class="bi bi-x-circle"></i> Cancel
+            </button>
+          </form>
+
+          <!-- Для CANCELLED заказов -->
+          <span th:if="${order.status.name() == 'CANCELLED'}" class="text-muted">
+            <i class="bi bi-lock"></i> No actions available
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+
+
+<script>
+  let selectMode = false;
+
+  function handleConfirmSubmit(form, orderId) {
+    const btn = document.getElementById('confirm-btn-' + orderId);
+    if (btn) {
+      btn.classList.add('loading');
+      const spinner = btn.querySelector('.spinner');
+      if (spinner) {
+        spinner.style.display = 'inline-block';
+      }
+    }
+    return true;
+  }
+
+  function toggleSelectMode() {
+    selectMode = !selectMode;
+    const checkboxes = document.querySelectorAll('.select-checkbox');
+    const panel = document.getElementById('selectModePanel');
+
+    checkboxes.forEach(cb => {
+      cb.style.display = selectMode ? 'block' : 'none';
+    });
+
+    if (panel) {
+      panel.style.display = selectMode ? 'block' : 'none';
+    }
+
+    if (!selectMode) {
+      document.querySelectorAll('.order-select').forEach(cb => cb.checked = false);
+    }
+  }
+
+  function confirmSelected() {
+    const selected = Array.from(document.querySelectorAll('.order-select:checked'))
+            .map(cb => cb.value);
+
+    if (selected.length === 0) {
+      alert('Please select at least one order');
+      return;
+    }
+
+    if (confirm(`Confirm ${selected.length} selected order(s)?`)) {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = '/orders/batch-confirm';
+
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = 'orderIds';
+      input.value = selected.join(',');
+      form.appendChild(input);
+
+      const returnUrl = document.createElement('input');
+      returnUrl.type = 'hidden';
+      returnUrl.name = 'returnUrl';
+      returnUrl.value = window.location.pathname + window.location.search;
+      form.appendChild(returnUrl);
+
+      document.body.appendChild(form);
+      form.submit();
+    }
+  }
+
+  function scrollToProcessing() {
+    const processingOrder = document.querySelector('.status-processing');
+    if (processingOrder) {
+      processingOrder.closest('.order-card').scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    }
+  }
+
+  function confirmAllProcessing() {
+    const form = document.querySelector('form[action*="batch-confirm"]');
+    if (form && confirm('Confirm all processing orders?')) {
+      form.submit();
+    }
+  }
+</script>
+
+<div th:insert="~{footer::footer}"></div>
+</body>
+</html>

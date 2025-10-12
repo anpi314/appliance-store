@@ -11,7 +11,6 @@ import java.util.Optional;
 
 public interface OrderRepository extends JpaRepository<Orders, Long>  {
 
-    // Найти все заказы клиента (отсортированные по ID в обратном порядке)
     List<Orders> findByClientIdOrderByIdDesc(Long clientId);
 
     @Query("SELECT o FROM Orders o " +
@@ -25,4 +24,7 @@ public interface OrderRepository extends JpaRepository<Orders, Long>  {
 
     Long countByClientId(Long clientId);
 
+    List<Orders> findAllByOrderByIdDesc();
+
+    List<Orders> findByStatusOrderByIdDesc(OrderStatus status);
 }

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -41,6 +42,13 @@ public class Orders {
     @Column(name = "status", nullable = false)
     private OrderStatus status = OrderStatus.PROCESSING;
 
+    @Column(name = "order_date")
+    private LocalDateTime orderDate;
 
-
+    @PrePersist
+    protected void onCreate() {
+        if (orderDate == null) {
+            orderDate = LocalDateTime.now();
+        }
+    }
 }

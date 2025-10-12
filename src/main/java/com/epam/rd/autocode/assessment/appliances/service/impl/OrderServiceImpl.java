@@ -6,6 +6,7 @@ import com.epam.rd.autocode.assessment.appliances.repository.ClientRepository;
 import com.epam.rd.autocode.assessment.appliances.repository.OrderRepository;
 import com.epam.rd.autocode.assessment.appliances.service.OrderService;
 import jakarta.transaction.Transactional;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -65,8 +66,8 @@ public class OrderServiceImpl implements OrderService {
             throw new RuntimeException("Order is already cancelled");
         }
 
-        if (order.getStatus() == OrderStatus.CONFIRMED) {
-            throw new RuntimeException("Cannot cancel confirmed order");
+        if (order.getStatus() != OrderStatus.PROCESSING) {
+            throw new RuntimeException("You can only cancel pending orders");
         }
 
         order.setStatus(OrderStatus.CANCELLED);
@@ -80,6 +81,40 @@ public class OrderServiceImpl implements OrderService {
     public Orders getOrderById(Long orderId) {
         return orderRepository.findByIdWithRows(orderId)
                 .orElseThrow(() -> new RuntimeException("Order not found"));
+    }
+
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public List<Orders> getAllOrders() {
+        return orderRepository.findAllByOrderByIdDesc();
+    }
+
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public List<Orders> getOrdersByStatus(OrderStatus status) {
+        return orderRepository.findByStatusOrderByIdDesc(status);
+    }
+
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public Orders confirmOrder(Long orderId) {
+        Orders order = getOrderById(orderId);
+
+        if (order.getStatus() != OrderStatus.PROCESSING) {
+            throw new RuntimeException("Only pending orders can be confirmed");
+        }
+
+        order.setStatus(OrderStatus.CONFIRMED);
+        return orderRepository.save(order);
+    }
+
+    @PreAuthorize("hasRole('EMPLOYEE')")
+    public Orders cancelOrderByEmployee(Long orderId) {
+        Orders order = getOrderById(orderId);
+
+        if (order.getStatus() == OrderStatus.CANCELLED) {
+            throw new RuntimeException("Order is already cancelled");
+        }
+
+        order.setStatus(OrderStatus.CANCELLED);
+        return orderRepository.save(order);
     }
 
 
