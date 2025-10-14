@@ -22,4 +22,6 @@ public interface ApplianceService {
     public Appliance save(Appliance appliance);
 
     public Optional<Appliance> findById(Long id);
+
+   public void deleteById(Long id);
 }

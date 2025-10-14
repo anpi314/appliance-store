@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Transactional
@@ -21,8 +22,12 @@ public class ManufacturerServiceImpl implements ManufacturerService {
     }
 
 
-
     public List<Manufacturer> findAll() {
         return manufacturerRepository.findAll();
+    }
+
+    @Override
+    public Optional<Manufacturer> findById(Long id) {
+        return manufacturerRepository.findById(id);
     }
 }

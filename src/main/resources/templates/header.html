@@ -55,31 +55,35 @@
 </head>
 <body>
 
-<!-- Основной header -->
 <header th:fragment="header">
     <nav class="navbar navbar-expand-sm bg-primary navbar-dark">
         <div class="container-fluid">
             <a class="navbar-brand" href="/appliances" th:text="#{shop.name}">Appliance Store</a>
 
             <div class="collapse navbar-collapse">
-                <!-- Левая часть - навигация -->
                 <ul class="navbar-nav me-auto">
-                    <!-- Для клиентов (не сотрудников) -->
                     <li class="nav-item" th:unless="${isEmployeeView}">
                         <a class="nav-link" th:href="@{/orders}" th:text="#{order.menu.name}">My Orders</a>
                     </li>
 
-                    <!-- Для сотрудников -->
                     <li class="nav-item" th:if="${isEmployeeView}">
                         <a class="nav-link" href="/orders/all">
                             <i class="bi bi-clipboard-data"></i> Manage Orders
                         </a>
                     </li>
+                    <li class="nav-item" th:if="${isEmployeeView}">
+                        <a class="nav-link" href="/appliances/create">
+                            <i class="bi bi-plus-circle"></i> Create Appliance
+                        </a>
+                    </li>
+                    <li class="nav-item" th:if="${isEmployeeView}">
+                        <a class="nav-link" href="/appliances/manage">
+                            <i class="bi bi-box-seam"></i> Manage Appliances
+                        </a>
+                    </li>
                 </ul>
 
-                <!-- Правая часть - действия пользователя -->
                 <div class="navbar-nav ms-auto">
-                    <!-- Кнопка корзины ТОЛЬКО для клиентов -->
                     <li class="nav-item" th:unless="${isEmployeeView}">
                         <a class="nav-link cart-button btn btn-primary position-relative"
                            th:href="@{/cart}"
@@ -90,7 +94,6 @@
                         </a>
                     </li>
 
-                    <!-- Кнопка выхода -->
                     <li class="nav-item">
                         <a class="nav-link btn btn-outline-danger text-white logout-button" href="/logout" title="Logout">
                             <i class="bi bi-box-arrow-right"></i> Logout

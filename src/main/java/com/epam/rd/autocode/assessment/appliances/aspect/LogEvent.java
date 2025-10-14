@@ -7,5 +7,7 @@ import java.lang.annotation.Target;
 
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
-public @interface Loggable {
+public @interface LogEvent {
+    EventType value();
+    String description() default "";
 }

@@ -93,5 +93,9 @@ public class ApplianceServiceImpl implements ApplianceService {
     public Optional<Appliance> findById(Long id) {
         return applianceRepository.findById(id);
     }
+
+    @Override
+    public void deleteById(Long id) {
+    }
 }
 

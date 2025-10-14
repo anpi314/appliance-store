@@ -1,5 +1,7 @@
 package com.epam.rd.autocode.assessment.appliances.controller;
 
+import com.epam.rd.autocode.assessment.appliances.aspect.EventType;
+import com.epam.rd.autocode.assessment.appliances.aspect.LogEvent;
 import com.epam.rd.autocode.assessment.appliances.entity.OrderStatus;
 import com.epam.rd.autocode.assessment.appliances.entity.Orders;
 import com.epam.rd.autocode.assessment.appliances.service.CartService;
@@ -40,6 +42,7 @@ public class OrderController {
 
 
     @PostMapping("/checkout")
+    @LogEvent(value = EventType.ORDER_CREATED, description = "Create order from cart")
     public String checkout(RedirectAttributes redirectAttributes) {
         try {
             Long clientId = securityUtils.getCurrentClientId();
@@ -56,6 +59,7 @@ public class OrderController {
 
 
     @PostMapping("/{orderId}/cancel")
+    @LogEvent(value = EventType.ORDER_CANCELLED, description = "Cancel order")
     public String cancelOrder(@PathVariable Long orderId, RedirectAttributes redirectAttributes) {
         try {
             Long clientId = securityUtils.getCurrentClientId();
@@ -110,6 +114,7 @@ public class OrderController {
 
     @PostMapping("/{orderId}/confirm")
     @PreAuthorize("hasRole('EMPLOYEE')")
+    @LogEvent(value = EventType.ORDER_CONFIRMED, description = "Confirm order")
     public String confirmOrder(@PathVariable Long orderId,
                                @RequestParam(required = false) String returnUrl,
                                RedirectAttributes redirectAttributes) {

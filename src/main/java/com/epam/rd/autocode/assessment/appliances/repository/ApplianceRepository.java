@@ -24,4 +24,5 @@ public interface ApplianceRepository extends JpaRepository<Appliance, Long>, Jpa
 
     List<Appliance> findAllByOrderByStockQuantityDesc();
 
+    void deleteById(Long id);
 }
