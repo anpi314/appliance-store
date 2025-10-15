@@ -294,18 +294,17 @@
                 <button type="button" class="btn-close" onclick="clearSearch()"></button>
             </div>
 
-            <!-- Products -->
             <div class="row">
                 <div class="col-lg-4 col-md-6 p-card" th:each="appliance: ${appliances}">
+                    <div class="product-card position-relative">
                         <!-- Stock Badge -->
                         <div class="stock-badge">
-                            <span th:if="${appliance.stockQuantity == 0}" class="badge bg-danger"
-                                  th:text="#{appliance.out.of.stock}">Out of Stock</span>
+                <span th:if="${appliance.stockQuantity == 0}" class="badge bg-danger"
+                      th:text="#{appliance.out.of.stock}">Out of Stock</span>
                             <span th:if="${appliance.stockQuantity > 0 and appliance.stockQuantity <= 5}"
                                   class="badge bg-warning" th:text="#{appliance.low.stock}">Low Stock</span>
                         </div>
 
-                    <div class="product-card">
                         <div class="image-placeholder" th:text="#{appliance.image.placeholder}">
                             Product Image
                         </div>
@@ -324,24 +323,24 @@
                             $<span th:text="${appliance.price}">0.00</span>
                         </p>
 
-                            <div class="add-to-cart-form">
-                                <form method="post" th:action="@{/cart/add}"
-                                      th:if="${@securityUtils.getCurrentClient() != null}">
-                                    <input type="hidden" name="applianceId" th:value="${appliance.id}">
-                                    <button class="btn btn-success w-100" type="submit"
-                                            th:disabled="${appliance.stockQuantity == 0}">
-                                        <i class="bi bi-cart-plus"></i>
-                                        <span th:text="${appliance.stockQuantity == 0} ? #{appliance.out.of.stock} : #{appliance.add.to.cart}"></span>
-                                    </button>
-                                </form>
-                                <a th:href="@{/login}"
-                                   class="btn btn-primary w-100"
-                                   th:if="${@securityUtils.getCurrentClient() == null}">
-                                    <i class="bi bi-box-arrow-in-right"></i> <span th:text="#{appliance.login.to.buy}">Login to Add to Cart</span>
-                                </a>
-                            </div>
+                        <div class="add-to-cart-form">
+                            <form method="post" th:action="@{/cart/add}"
+                                  th:if="${@securityUtils.getCurrentClient() != null}">
+                                <input type="hidden" name="applianceId" th:value="${appliance.id}">
+                                <button class="btn btn-success w-100" type="submit"
+                                        th:disabled="${appliance.stockQuantity == 0}">
+                                    <i class="bi bi-cart-plus"></i>
+                                    <span th:text="${appliance.stockQuantity == 0} ? #{appliance.out.of.stock} : #{appliance.add.to.cart}"></span>
+                                </button>
+                            </form>
+                            <a th:href="@{/login}"
+                               class="btn btn-primary w-100"
+                               th:if="${@securityUtils.getCurrentClient() == null}">
+                                <i class="bi bi-box-arrow-in-right"></i> <span th:text="#{appliance.login.to.buy}">Login to Add to Cart</span>
+                            </a>
                         </div>
                     </div>
+                </div>
             </div>
                 <!-- No Results Message -->
                 <div th:if="${appliances != null and appliances.isEmpty()}" class="text-center py-5">
