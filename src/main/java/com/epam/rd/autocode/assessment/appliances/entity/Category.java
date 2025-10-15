@@ -9,6 +9,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.Locale;
+
 @Entity
 @NoArgsConstructor
 @AllArgsConstructor
@@ -25,4 +27,10 @@ public class Category {
     @Column(name = "name", nullable = false, unique = true, length = 50)
     private String name;
 
+    @Column(name = "name_ua")
+    private String nameUa;
+
+    public String getName(Locale locale) {
+        return "uk".equals(locale.getLanguage()) && nameUa != null ? nameUa : name;
+    }
 }

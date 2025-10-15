@@ -51,6 +51,14 @@
             align-items: center;
             gap: 10px;
         }
+
+        .language-flag {
+            width: 20px;
+            height: 15px;
+            display: inline-block;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
     </style>
 </head>
 <body>
@@ -68,35 +76,60 @@
 
                     <li class="nav-item" th:if="${isEmployeeView}">
                         <a class="nav-link" href="/orders/all">
-                            <i class="bi bi-clipboard-data"></i> Manage Orders
+                            <i class="bi bi-clipboard-data"></i> <span th:text="#{manage.orders}">Manage Orders</span>
                         </a>
                     </li>
                     <li class="nav-item" th:if="${isEmployeeView}">
                         <a class="nav-link" href="/appliances/create">
-                            <i class="bi bi-plus-circle"></i> Create Appliance
+                            <i class="bi bi-plus-circle"></i> <span th:text="#{create.appliance}">Create Appliance</span>
                         </a>
                     </li>
                     <li class="nav-item" th:if="${isEmployeeView}">
                         <a class="nav-link" href="/appliances/manage">
-                            <i class="bi bi-box-seam"></i> Manage Appliances
+                            <i class="bi bi-box-seam"></i> <span th:text="#{manage.appliances}">Manage Appliances</span>
                         </a>
                     </li>
                 </ul>
 
                 <div class="navbar-nav ms-auto">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-translate"></i>
+                            <span th:text="#{language}">Language</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" th:href="@{''(lang='en')}">
+                                    <img src="https://flagcdn.com/w20/gb.png" class="language-flag" alt="English">
+                                    <span th:text="#{common.english}">English</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" th:href="@{''(lang='uk')}">
+                                    <img src="https://flagcdn.com/w20/ua.png" class="language-flag" alt="Ukrainian">
+                                    <span th:text="#{common.ukrainian}">Українська</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                    <!-- Корзина -->
                     <li class="nav-item" th:unless="${isEmployeeView}">
                         <a class="nav-link cart-button btn btn-primary position-relative"
                            th:href="@{/cart}"
-                           title="My Cart"
+                           th:title="#{my.cart}"
                            id="cartButton">
                             <i class="bi bi-cart3"></i>
                             <span class="cart-badge" id="cartBadge" style="display: none;">0</span>
                         </a>
                     </li>
 
+                    <!-- Выход -->
                     <li class="nav-item">
-                        <a class="nav-link btn btn-outline-danger text-white logout-button" href="/logout" title="Logout">
-                            <i class="bi bi-box-arrow-right"></i> Logout
+                        <a class="nav-link btn btn-outline-danger text-white logout-button"
+                           href="/logout"
+                           th:title="#{logout}">
+                            <i class="bi bi-box-arrow-right"></i> <span th:text="#{logout}">Logout</span>
                         </a>
                     </li>
                 </div>
@@ -104,8 +137,6 @@
         </div>
     </nav>
 </header>
-
-
 
 </body>
 </html>

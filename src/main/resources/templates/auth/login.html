@@ -5,7 +5,7 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/lux/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.6.1/font/bootstrap-icons.css">
-  <title>Login - Appliance Store</title>
+  <title th:text="#{login.title}">Login - Appliance Store</title>
   <style>
     body {
       background-color: #f8f9fa;
@@ -45,13 +45,35 @@
       text-align: center;
       margin-top: 20px;
     }
+
+    .language-switcher {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .language-switcher .btn {
+      margin: 0 5px;
+      padding: 5px 10px;
+      font-size: 0.9rem;
+    }
   </style>
 </head>
 <body>
 <div class="login-container">
+  <div class="language-switcher">
+    <a th:href="@{/login(lang='en')}" class="btn btn-outline-primary btn-sm">
+      <img src="https://flagcdn.com/w20/gb.png" width="20" height="15" alt="English" style="margin-right: 5px;">
+      EN
+    </a>
+    <a th:href="@{/login(lang='uk')}" class="btn btn-outline-primary btn-sm">
+      <img src="https://flagcdn.com/w20/ua.png" width="20" height="15" alt="Ukrainian" style="margin-right: 5px;">
+      UA
+    </a>
+  </div>
+
   <div class="login-header">
-    <h2><i class="bi bi-box-arrow-in-right"></i> Login</h2>
-    <p>Welcome back!</p>
+    <h2><i class="bi bi-box-arrow-in-right"></i> <span th:text="#{login.heading}">Login</span></h2>
+    <p th:text="#{login.welcome}">Welcome back!</p>
   </div>
 
   <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
@@ -64,34 +86,35 @@
     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
   </div>
 
-  <form method="post" action="/login">
+  <form method="post" th:action="@{/login}">
     <div class="mb-3">
-      <label for="username" class="form-label">Email</label>
+      <label for="username" class="form-label" th:text="#{login.email}">Email</label>
       <input type="email"
              class="form-control"
              id="username"
              name="username"
-             placeholder="Enter your email"
+             th:placeholder="#{login.email.placeholder}"
              required>
     </div>
 
     <div class="mb-3">
-      <label for="password" class="form-label">Password</label>
+      <label for="password" class="form-label" th:text="#{login.password}">Password</label>
       <input type="password"
              class="form-control"
              id="password"
              name="password"
-             placeholder="Enter password"
+             th:placeholder="#{login.password.placeholder}"
              required>
     </div>
 
     <button type="submit" class="btn btn-primary btn-login">
-      <i class="bi bi-box-arrow-in-right"></i> Login
+      <i class="bi bi-box-arrow-in-right"></i> <span th:text="#{login.button}">Login</span>
     </button>
   </form>
 
   <div class="register-link">
-    Don't have an account? <a href="/register">Register here</a>
+    <span th:text="#{login.no.account}">Don't have an account?</span>
+    <a th:href="@{/register}" th:text="#{login.register.here}">Register here</a>
   </div>
 </div>
 </body>

@@ -21,6 +21,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 @Controller
@@ -51,7 +52,7 @@ public class ApplianceController {
             @RequestParam(required = false) String sortBy,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "9") int size,
-            Model model) {
+            Model model, Locale locale) {
 
         List<Manufacturer> manufacturers = manufacturerService.findAll();
         List<Category> categories = categoryService.findAll();
@@ -60,7 +61,7 @@ public class ApplianceController {
         );
 
         List<ApplianceDTO> applianceDTOs = appliancePage.getContent().stream()
-                .map(applianceMapper::toDTO)
+                .map(appliance -> applianceMapper.toDTO(appliance, locale))
                 .toList();
 
         model.addAttribute("appliances", applianceDTOs);
@@ -77,12 +78,13 @@ public class ApplianceController {
         model.addAttribute("selectedCategoryId", categoryId != null ? categoryId : Collections.emptyList());
         model.addAttribute("selectedManufacturerId", manufacturerId != null ? manufacturerId : Collections.emptyList());
         model.addAttribute("isEmployeeView", false);
+        model.addAttribute("currentLocale", locale);
         return "appliance/appliances";
     }
 
     @GetMapping("/create")
     @PreAuthorize("hasRole('EMPLOYEE')")
-    public String showCreateForm(Model model) {
+    public String showCreateForm(Model model, Locale locale) {
         List<Manufacturer> manufacturers = manufacturerService.findAll();
         List<Category> categories = categoryService.findAll();
 
@@ -90,6 +92,7 @@ public class ApplianceController {
         model.addAttribute("manufacturers", manufacturers);
         model.addAttribute("categories", categories);
         model.addAttribute("isEmployeeView", true);
+        model.addAttribute("currentLocale", locale);
         return "appliance/createAppliance";
     }
 
@@ -99,7 +102,8 @@ public class ApplianceController {
     public String createAppliance(@Valid @ModelAttribute ApplianceDTO applianceDTO,
                                   BindingResult result,
                                   Model model,
-                                  RedirectAttributes redirectAttributes) {
+                                  RedirectAttributes redirectAttributes,
+                                  Locale locale) {
 
         if (result.hasErrors()) {
             List<Manufacturer> manufacturers = manufacturerService.findAll();
@@ -108,6 +112,7 @@ public class ApplianceController {
             model.addAttribute("manufacturers", manufacturers);
             model.addAttribute("categories", categories);
             model.addAttribute("isEmployeeView", true);
+            model.addAttribute("currentLocale", locale);
             return "appliance/createAppliance";
         }
 
@@ -131,6 +136,7 @@ public class ApplianceController {
             model.addAttribute("manufacturers", manufacturers);
             model.addAttribute("categories", categories);
             model.addAttribute("isEmployeeView", true);
+            model.addAttribute("currentLocale", locale);
             model.addAttribute("errorMessage", "Failed to create appliance: " + e.getMessage());
             return "appliance/createAppliance";
         }
@@ -142,14 +148,14 @@ public class ApplianceController {
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
-            Model model) {
+            Model model, Locale locale) {
 
         Page<Appliance> appliancePage = applianceService.findAllWithFiltersAndSort(
                 null, null, null, null, search, "name_asc", page, size
         );
 
         List<ApplianceDTO> applianceDTOs = appliancePage.getContent().stream()
-                .map(applianceMapper::toDTO)
+                .map(appliance -> applianceMapper.toDTO(appliance, locale))
                 .toList();
 
         model.addAttribute("appliances", applianceDTOs);
@@ -159,13 +165,13 @@ public class ApplianceController {
         model.addAttribute("pageSize", size);
         model.addAttribute("search", search);
         model.addAttribute("isEmployeeView", true);
-
+        model.addAttribute("currentLocale", locale);
         return "appliance/applianceManagement";
     }
 
     @GetMapping("/edit/{id}")
     @PreAuthorize("hasRole('EMPLOYEE')")
-    public String showEditForm(@PathVariable Long id, Model model) {
+    public String showEditForm(@PathVariable Long id, Model model, Locale locale) {
         Optional<Appliance> applianceOpt = applianceService.findById(id);
         if (applianceOpt.isEmpty()) {
             return "redirect:/appliances/manage";
@@ -173,12 +179,13 @@ public class ApplianceController {
 
         List<Manufacturer> manufacturers = manufacturerService.findAll();
         List<Category> categories = categoryService.findAll();
-        ApplianceDTO applianceDTO = applianceMapper.toDTO(applianceOpt.get());
+        ApplianceDTO applianceDTO = applianceMapper.toDTO(applianceOpt.get(), locale);
 
         model.addAttribute("applianceDTO", applianceDTO);
         model.addAttribute("manufacturers", manufacturers);
         model.addAttribute("categories", categories);
         model.addAttribute("isEmployeeView", true);
+        model.addAttribute("currentLocale", locale);
         return "appliance/editAppliance";
     }
 
@@ -189,7 +196,8 @@ public class ApplianceController {
                                   @Valid @ModelAttribute ApplianceDTO applianceDTO,
                                   BindingResult result,
                                   Model model,
-                                  RedirectAttributes redirectAttributes) {
+                                  RedirectAttributes redirectAttributes,
+                                  Locale locale) {
 
         if (result.hasErrors()) {
             List<Manufacturer> manufacturers = manufacturerService.findAll();
@@ -198,6 +206,7 @@ public class ApplianceController {
             model.addAttribute("manufacturers", manufacturers);
             model.addAttribute("categories", categories);
             model.addAttribute("isEmployeeView", true);
+            model.addAttribute("currentLocale", locale);
             return "appliance/editAppliance";
         }
 
@@ -222,6 +231,7 @@ public class ApplianceController {
             model.addAttribute("manufacturers", manufacturers);
             model.addAttribute("categories", categories);
             model.addAttribute("isEmployeeView", true);
+            model.addAttribute("currentLocale", locale);
             model.addAttribute("errorMessage", "Failed to update appliance: " + e.getMessage());
             return "appliance/editAppliance";
         }

@@ -10,6 +10,7 @@ import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
 import java.math.BigDecimal;
+import java.util.Locale;
 
 @Entity
 @NoArgsConstructor
@@ -37,11 +38,26 @@ public class Appliance {
 
     public String description;
 
+    @Column(name = "characteristic_ua")
+    public String characteristicUa;
+
+    @Column(name = "description_ua")
+    public String descriptionUa;
+
     public Integer power;
 
     public BigDecimal price;
 
     @Column(name = "stockQuantity", nullable = false)
     private Integer stockQuantity;
+    
+    public String getDescription(Locale locale) {
+        return "uk".equals(locale.getLanguage()) && descriptionUa != null ?
+                descriptionUa : description;
+    }
 
+    public String getCharacteristic(Locale locale) {
+        return "uk".equals(locale.getLanguage()) && characteristicUa != null ?
+                characteristicUa : characteristic;
+    }
 }

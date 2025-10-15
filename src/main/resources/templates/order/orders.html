@@ -5,7 +5,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/lux/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.6.1/font/bootstrap-icons.css">
-    <title>My Orders</title>
+    <title th:text="#{orders.my.orders.title}">My Orders</title>
     <style>
         .order-card {
             border: 1px solid #ddd;
@@ -118,9 +118,9 @@
 
 <main class="container mt-4 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1><i class="bi bi-bag-check"></i> My Orders</h1>
-        <a href="/appliances" class="btn btn-primary">
-            <i class="bi bi-shop"></i> Continue Shopping
+        <h1><i class="bi bi-bag-check"></i> <span th:text="#{orders.my.orders}">My Orders</span></h1>
+        <a th:href="@{/appliances}" class="btn btn-primary">
+            <i class="bi bi-shop"></i> <span th:text="#{orders.continue.shopping}">Continue Shopping</span>
         </a>
     </div>
 
@@ -136,10 +136,10 @@
 
     <div th:if="${orders == null or orders.isEmpty()}" class="empty-orders">
         <i class="bi bi-inbox"></i>
-        <h3>No orders yet</h3>
-        <p>You haven't placed any orders. Start shopping to create your first order!</p>
-        <a href="/appliances" class="btn btn-primary btn-lg mt-3">
-            <i class="bi bi-shop"></i> Browse Products
+        <h3 th:text="#{orders.no.orders}">No orders yet</h3>
+        <p th:text="#{orders.no.orders.description}">You haven't placed any orders. Start shopping to create your first order!</p>
+        <a th:href="@{/appliances}" class="btn btn-primary btn-lg mt-3">
+            <i class="bi bi-shop"></i> <span th:text="#{orders.browse.products}">Browse Products</span>
         </a>
     </div>
 
@@ -148,26 +148,26 @@
             <div class="order-header">
                 <div>
                     <div class="order-id">
-                        <i class="bi bi-receipt"></i> Order #<span th:text="${order.id}"></span>
+                        <i class="bi bi-receipt"></i> <span th:text="#{orders.order.number}">Order</span> #<span th:text="${order.id}"></span>
                     </div>
                 </div>
                 <div>
                     <span class="status-badge"
                           th:classappend="${order.status.name() == 'PROCESSING'} ? 'status-processing' :
                                          (${order.status.name() == 'CONFIRMED'} ? 'status-confirmed' : 'status-cancelled')"
-                          th:text="${order.status}">
+                          th:text="#{'orders.status.' + ${order.status.name().toLowerCase()}}">
                     </span>
                 </div>
             </div>
 
             <div class="order-items mb-3">
                 <div class="order-item" th:each="row : ${order.orderRows}">
-                    <div class="item-image">IMG</div>
+                    <div class="item-image" th:text="#{orders.image.placeholder}">IMG</div>
                     <div class="flex-grow-1">
                         <h6 class="mb-1" th:text="${row.appliance.name}">Product Name</h6>
                         <small class="text-muted">
-                            Model: <span th:text="${row.appliance.model}"></span> |
-                            Quantity: <span th:text="${row.quantity}"></span>
+                            <span th:text="#{orders.model}">Model</span>: <span th:text="${row.appliance.model}"></span> |
+                            <span th:text="#{orders.quantity}">Quantity</span>: <span th:text="${row.quantity}"></span>
                         </small>
                     </div>
                     <div class="text-end">
@@ -175,7 +175,7 @@
                             $<span th:text="${#numbers.formatDecimal(row.unitPrice.multiply(T(java.math.BigDecimal).valueOf(row.quantity)), 1, 2)}">0.00</span>
                         </div>
                         <small class="text-muted">
-                            $<span th:text="${#numbers.formatDecimal(row.unitPrice, 1, 2)}"></span> each
+                            $<span th:text="${#numbers.formatDecimal(row.unitPrice, 1, 2)}"></span> <span th:text="#{orders.each}">each</span>
                         </small>
                     </div>
                 </div>
@@ -183,7 +183,7 @@
 
             <div class="order-footer">
                 <div>
-                    <div class="text-muted mb-1">Total Amount:</div>
+                    <div class="text-muted mb-1" th:text="#{orders.total.amount}">Total Amount:</div>
                     <div class="order-total">
                         $<span th:text="${#numbers.formatDecimal(#aggregates.sum(order.orderRows.![unitPrice.multiply(T(java.math.BigDecimal).valueOf(quantity))]), 1, 2)}">0.00</span>
                     </div>
@@ -193,10 +193,10 @@
                           method="post"
                           th:action="@{/orders/{id}/cancel(id=${order.id})}"
                           style="display: inline;"
-                          onsubmit="return confirm('Are you sure you want to cancel this order?');">
+                          th:onsubmit="|return confirm('@{#{orders.cancel.confirm}}');|">
                         <input type="hidden" name="clientId" value="1">
                         <button type="submit" class="btn btn-outline-danger">
-                            <i class="bi bi-x-circle"></i> Cancel Order
+                            <i class="bi bi-x-circle"></i> <span th:text="#{orders.cancel.order}">Cancel Order</span>
                         </button>
                     </form>
                 </div>

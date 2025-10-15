@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -32,11 +33,12 @@ public class OrderController {
     }
 
     @GetMapping
-    public String viewOrders(Model model) {
+    public String viewOrders(Model model, Locale locale) {
         Long clientId = securityUtils.getCurrentClientId();
         List<Orders> orders = orderService.getOrdersByClientId(clientId);
         model.addAttribute("orders", orders);
         model.addAttribute("isEmployeeView", false);
+        model.addAttribute("currentLocale", locale);
         return "order/orders";
     }
 
@@ -81,7 +83,7 @@ public class OrderController {
 
     @GetMapping("/all")
     @PreAuthorize("hasRole('EMPLOYEE')")
-    public String viewAllOrders(Model model) {
+    public String viewAllOrders(Model model, Locale locale) {
         List<Orders> orders = orderService.getAllOrders();
         Map<String, Object> statistics = orderService.getOrderStatistics();
         List<Long> processingOrderIds = orders.stream()
@@ -95,12 +97,13 @@ public class OrderController {
         model.addAttribute("hasProcessingOrders", !processingOrderIds.isEmpty());
         model.addAttribute("statuses", OrderStatus.values());
         model.addAttribute("isEmployeeView", true);
+        model.addAttribute("currentLocale", locale);
         return "order/employeeOrder";
     }
 
     @GetMapping("/all/status/{status}")
     @PreAuthorize("hasRole('EMPLOYEE')")
-    public String viewOrdersByStatus(@PathVariable OrderStatus status, Model model) {
+    public String viewOrdersByStatus(@PathVariable OrderStatus status, Model model, Locale locale) {
         List<Orders> orders = orderService.getOrdersByStatus(status);
         List<Orders> allOrders = orderService.getAllOrders();
         Map<String, Object> statistics = orderService.getOrderStatistics();
@@ -108,6 +111,7 @@ public class OrderController {
         model.addAttribute("currentStatus", status);
         model.addAttribute("statuses", OrderStatus.values());
         model.addAttribute("isEmployeeView", true);
+        model.addAttribute("currentLocale", locale);
         return "order/employeeOrder";
     }
 

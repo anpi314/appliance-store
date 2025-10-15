@@ -6,13 +6,19 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootswatch@5.3.2/dist/lux/bootstrap.min.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/flag-icon-css/3.1.0/css/flag-icon.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.6.1/font/bootstrap-icons.css">
-    <title>Appliance store</title>
+    <title th:text="#{appliance.store.title}">Appliance Store</title>
     <style>
         .product-card {
             border: 1px solid #ddd;
             border-radius: 8px;
             padding: 15px;
             height: 100%;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
 
         .p-card {
@@ -28,6 +34,7 @@
             justify-content: center;
             color: #666;
             margin-bottom: 15px;
+            border-radius: 4px;
         }
 
         .price {
@@ -51,7 +58,6 @@
             margin-bottom: 8px;
         }
 
-
         .filter-section h2 {
             font-weight: 300;
             font-size: 0.85rem;
@@ -59,12 +65,10 @@
             letter-spacing: 0.5px;
             margin-bottom: 12px;
             color: #333;
-
         }
 
         .filter-option {
             margin-bottom: 10px;
-
         }
 
         .filter-option label {
@@ -72,7 +76,6 @@
             font-size: 0.9rem;
             display: block;
         }
-
 
         .search-box {
             background-color: #fff;
@@ -99,7 +102,6 @@
             margin-bottom: 25px;
         }
 
-
         .filter-buttons .btn {
             max-width: 55px;
             text-transform: uppercase;
@@ -125,23 +127,33 @@
             border-radius: 8px;
         }
 
+        .stock-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 1;
+        }
+
+        .product-info p {
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .product-info strong {
+            color: #495057;
+        }
 
 
     </style>
-
 </head>
 <body>
 <header>
     <div th:insert="~{header::header}"></div>
 </header>
 
-
-
-
 <main class="container-fluid mt-4">
-    <h1 th:text="#{appliance.header.list}">Appliances list</h1>
+    <h1 th:text="#{appliance.header.list}">Appliances List</h1>
 
-    </div>
     <div class="row mt-4">
         <div class="col-12">
             <div class="search-box">
@@ -152,12 +164,12 @@
                                    class="form-control me-sm-2"
                                    name="search"
                                    id="searchInput"
-                                   placeholder="Search appliances by name..."
+                                   th:placeholder="#{appliance.search.placeholder}"
                                    th:value="${search}">
                         </div>
                         <div class="col-md-2">
                             <button type="submit" class="btn btn-primary w-100">
-                                <i class="bi bi-search"></i> Search
+                                <i class="bi bi-search"></i> <span th:text="#{button.search}">Search</span>
                             </button>
                         </div>
                     </div>
@@ -172,28 +184,31 @@
             </div>
         </div>
     </div>
+
     <div class="row mt-4">
+        <!-- Sidebar Filters -->
         <div class="col-lg-3 col-md-4 mb-4">
             <div class="filter-sidebar">
-                <h5>Filters</h5>
+                <h5 th:text="#{appliance.filters}">Filters</h5>
 
                 <form id="filterForm" method="get" action="/appliances">
-
+                    <!-- Category Filter -->
                     <div class="filter-section">
-                        <h5>Category</h5>
+                        <h5 th:text="#{appliance.category}">Category</h5>
                         <div class="filter-option" th:each="category : ${categories}">
                             <label>
                                 <input type="checkbox"
                                        name="categoryId"
                                        th:value="${category.id}"
                                        th:checked="${#lists.contains(selectedCategoryId, category.id)}">
-                                <span th:text="${category.name}">Category</span>
+                                <span th:text="${category.getName(currentLocale)}">Category</span>
                             </label>
                         </div>
                     </div>
 
+                    <!-- Manufacturer Filter -->
                     <div class="filter-section">
-                        <h5>Manufacturer</h5>
+                        <h5 th:text="#{appliance.manufacturer}">Manufacturer</h5>
                         <div class="filter-option" th:each="manufacturer: ${manufacturers}">
                             <label>
                                 <input type="checkbox"
@@ -205,14 +220,15 @@
                         </div>
                     </div>
 
+                    <!-- Price Filter -->
                     <div class="filter-section">
-                        <h5>Price</h5>
+                        <h5 th:text="#{appliance.price}">Price</h5>
                         <div class="price-inputs row">
                             <div class="col-lg-6 col-md-6">
                                 <input type="number"
                                        name="minPrice"
                                        id="minPrice"
-                                       placeholder="Min"
+                                       th:placeholder="#{appliance.price.min}"
                                        min="0"
                                        step="0.01"
                                        th:value="${minPrice}">
@@ -221,93 +237,135 @@
                                 <input type="number"
                                        name="maxPrice"
                                        id="maxPrice"
-                                       placeholder="Max"
+                                       th:placeholder="#{appliance.price.max}"
                                        min="0"
                                        step="0.01"
                                        th:value="${maxPrice}">
                             </div>
                         </div>
                     </div>
+
                     <input type="hidden" name="sortBy" id="hiddenSortBy" th:value="${sortBy}">
-                    <button class="btn btn-primary w-100 mb-2" onclick="applySorting()">Apply</button>
-                    <button class="btn btn-outline-secondary w-100" onclick="clearFilters()">Clear</button>
+                    <input type="hidden" name="search" th:value="${search}">
+
+                    <button class="btn btn-primary w-100 mb-2" type="button" onclick="applySorting()">
+                        <span th:text="#{button.apply}">Apply</span>
+                    </button>
+                    <button class="btn btn-outline-secondary w-100" type="button" onclick="clearFilters()">
+                        <span th:text="#{button.clear}">Clear</span>
+                    </button>
                 </form>
             </div>
-
         </div>
+
         <div class="col-lg-9 col-md-8">
             <div class="row">
                 <div class="col-md-6 p-card">
-                    <label for="sortSelect" class="form-label mt-4">Sort by:</label>
+                    <label for="sortSelect" class="form-label mt-4" th:text="#{appliance.sort.by}">Sort by:</label>
                     <select id="sortSelect" class="form-select" style="width: auto;" onchange="applySorting()">
-                        <option value="name_asc" th:selected="${sortBy == 'name_asc'}">Name: A-Z</option>
-                        <option value="name_desc" th:selected="${sortBy == 'name_desc'}">Name: Z-A</option>
-                        <option value="price_asc" th:selected="${sortBy == 'price_asc'}">Price: Low to High</option>
-                        <option value="price_desc" th:selected="${sortBy == 'price_desc'}">Price: High to Low</option>
-                        <option value="stock_asc" th:selected="${sortBy == 'stock_asc'}">Stock: Low to High</option>
-                        <option value="stock_desc" th:selected="${sortBy == 'stock_desc'}">Stock:High to Low</option>
+                        <option value="name_asc" th:selected="${sortBy == 'name_asc'}"
+                                th:text="#{appliance.sort.name.asc}">Name: A-Z
+                        </option>
+                        <option value="name_desc" th:selected="${sortBy == 'name_desc'}"
+                                th:text="#{appliance.sort.name.desc}">Name: Z-A
+                        </option>
+                        <option value="price_asc" th:selected="${sortBy == 'price_asc'}"
+                                th:text="#{appliance.sort.price.asc}">Price: Low to High
+                        </option>
+                        <option value="price_desc" th:selected="${sortBy == 'price_desc'}"
+                                th:text="#{appliance.sort.price.desc}">Price: High to Low
+                        </option>
+                        <option value="stock_asc" th:selected="${sortBy == 'stock_asc'}"
+                                th:text="#{appliance.sort.stock.asc}">Stock: Low to High
+                        </option>
+                        <option value="stock_desc" th:selected="${sortBy == 'stock_desc'}"
+                                th:text="#{appliance.sort.stock.desc}">Stock: High to Low
+                        </option>
                     </select>
                 </div>
-
             </div>
 
+            <!-- Search Results Info -->
             <div th:if="${search != null and !search.isEmpty()}" class="alert alert-info alert-dismissible fade show"
                  role="alert">
-                <i class="bi bi-search"></i> Searching for: <strong th:text="${search}"></strong>
+                <i class="bi bi-search"></i>
+                <span th:text="#{appliance.search.results}">Searching for:</span>
+                <strong th:text="${search}"></strong>
                 <button type="button" class="btn-close" onclick="clearSearch()"></button>
             </div>
 
+            <!-- Products -->
             <div class="row">
-                <div class="col-lg-4 col-3 col-md-6 p-card" th:each="appliance: ${appliances}">
+                <div class="col-lg-4 col-md-6 p-card" th:each="appliance: ${appliances}">
+                        <!-- Stock Badge -->
+                        <div class="stock-badge">
+                            <span th:if="${appliance.stockQuantity == 0}" class="badge bg-danger"
+                                  th:text="#{appliance.out.of.stock}">Out of Stock</span>
+                            <span th:if="${appliance.stockQuantity > 0 and appliance.stockQuantity <= 5}"
+                                  class="badge bg-warning" th:text="#{appliance.low.stock}">Low Stock</span>
+                        </div>
+
                     <div class="product-card">
-                        <div class="image-placeholder">
+                        <div class="image-placeholder" th:text="#{appliance.image.placeholder}">
                             Product Image
                         </div>
 
                         <h5 th:text="${appliance.name}">Product Name</h5>
 
-                        <p><strong>Category:</strong> <span th:text="${appliance.categoryName}">Category</span></p>
-                        <p><strong>Model:</strong> <span th:text="${appliance.model}">Model</span></p>
-                        <p><strong>Manufacturer:</strong> <span
-                                th:text="${appliance.manufacturerName}">Manufacturer</span></p>
-                        <p><strong>Power:</strong> <span th:text="${appliance.power}">Power</span></p>
-                        <p><strong>Description:</strong> <span th:text="${appliance.description}">Description</span></p>
-                        <p><strong>Characteristics:</strong> <span
-                                th:text="${appliance.characteristic}">Characteristics</span></p>
-                        <p><strong>In Stock:</strong> <span th:text="${appliance.stockQuantity}">Stock</span></p>
+                        <p><strong th:text="#{appliance.category}">Category:</strong> <span th:text="${appliance.categoryName}">Category</span></p>
+                        <p><strong th:text="#{appliance.model}">Model:</strong> <span th:text="${appliance.model}">Model</span></p>
+                        <p><strong th:text="#{appliance.manufacturer}">Manufacturer:</strong> <span th:text="${appliance.manufacturerName}">Manufacturer</span></p>
+                        <p><strong th:text="#{appliance.power}">Power:</strong> <span th:text="${appliance.power}">Power</span></p>
+                        <p><strong th:text="#{appliance.description}">Description:</strong> <span th:text="${appliance.description}">Description</span></p>
+                        <p><strong th:text="#{appliance.characteristics}">Characteristics:</strong> <span th:text="${appliance.characteristic}">Characteristics</span></p>
+                        <p><strong th:text="#{appliance.in.stock}">In Stock:</strong> <span th:text="${appliance.stockQuantity}">Stock</span></p>
 
                         <p class="price mb-0">
                             $<span th:text="${appliance.price}">0.00</span>
                         </p>
 
-
-                        <div class="add-to-cart-form">
-                            <form method="post" th:action="@{/cart/add}"
-                                  th:if="${@securityUtils.getCurrentClient() != null}">
-                                <input type="hidden" name="applianceId" th:value="${appliance.id}">
-                                <button class="btn btn-success w-100" type="submit"
-                                        th:disabled="${appliance.stockQuantity == 0}">
-                                    <i class="bi bi-cart-plus"></i>
-                                    <span th:text="${appliance.stockQuantity == 0} ? 'Out of Stock' : 'Add to Cart'"></span>
-                                </button>
-                            </form>
-                            <a th:href="@{/login}"
-                               class="btn btn-primary w-100"
-                               th:if="${@securityUtils.getCurrentClient() == null}">
-                                <i class="bi bi-box-arrow-in-right"></i> Login to Add to Cart
-                            </a>
+                            <div class="add-to-cart-form">
+                                <form method="post" th:action="@{/cart/add}"
+                                      th:if="${@securityUtils.getCurrentClient() != null}">
+                                    <input type="hidden" name="applianceId" th:value="${appliance.id}">
+                                    <button class="btn btn-success w-100" type="submit"
+                                            th:disabled="${appliance.stockQuantity == 0}">
+                                        <i class="bi bi-cart-plus"></i>
+                                        <span th:text="${appliance.stockQuantity == 0} ? #{appliance.out.of.stock} : #{appliance.add.to.cart}"></span>
+                                    </button>
+                                </form>
+                                <a th:href="@{/login}"
+                                   class="btn btn-primary w-100"
+                                   th:if="${@securityUtils.getCurrentClient() == null}">
+                                    <i class="bi bi-box-arrow-in-right"></i> <span th:text="#{appliance.login.to.buy}">Login to Add to Cart</span>
+                                </a>
+                            </div>
                         </div>
                     </div>
+            </div>
+                <!-- No Results Message -->
+                <div th:if="${appliances != null and appliances.isEmpty()}" class="text-center py-5">
+                    <i class="bi bi-search display-1 text-muted"></i>
+                    <h3 th:text="#{appliance.no.results}">No appliances found</h3>
+                    <p class="text-muted" th:text="#{appliance.no.results.description}">Try adjusting your search or
+                        filter criteria</p>
+                    <button class="btn btn-primary mt-3" onclick="clearFilters()" th:text="#{button.clear.filters}">
+                        Clear Filters
+                    </button>
                 </div>
             </div>
         </div>
+
+        <!-- Pagination -->
         <div class="pagination-container" th:if="${totalPages > 1}">
             <div class="pagination-info">
-                    <span>Showing
-                        <strong th:text="${currentPage * pageSize + 1}">1</strong> to
-                        <strong th:text="${(currentPage + 1) * pageSize > totalItems ? totalItems : (currentPage + 1) * pageSize}">12</strong>
-                        of <strong th:text="${totalItems}">100</strong> results
-                    </span>
+                <span th:text="#{appliance.pagination.showing}">Showing</span>
+                <strong th:text="${currentPage * pageSize + 1}">1</strong>
+                <span th:text="#{appliance.pagination.to}">to</span>
+                <strong th:text="${(currentPage + 1) * pageSize > totalItems ? totalItems : (currentPage + 1) * pageSize}">12</strong>
+                <span th:text="#{appliance.pagination.of}">of</span>
+                <strong th:text="${totalItems}">100</strong>
+                <span th:text="#{appliance.pagination.results}">results</span>
             </div>
             <nav>
                 <ul class="pagination mb-0">
@@ -316,13 +374,16 @@
                         <a class="page-link"
                            th:href="@{/appliances(page=${currentPage - 1}, size=${pageSize}, manufacturerId=${selectedManufacturerId}, categoryId=${selectedCategoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, search=${search}, sortBy=${sortBy})}"
                            th:unless="${currentPage == 0}">
-                            <i class="bi bi-chevron-left"></i> Previous
+                            <i class="bi bi-chevron-left"></i> <span
+                                th:text="#{appliance.pagination.previous}">Previous</span>
                         </a>
                         <span class="page-link" th:if="${currentPage == 0}">
-                                <i class="bi bi-chevron-left"></i> Previous
-                            </span>
+                        <i class="bi bi-chevron-left"></i> <span
+                                th:text="#{appliance.pagination.previous}">Previous</span>
+                    </span>
                     </li>
 
+                    <!-- Page Numbers -->
                     <th:block
                             th:each="pageNum : ${#numbers.sequence(currentPage - 2 < 0 ? 0 : currentPage - 2, currentPage + 2 >= totalPages ? totalPages - 1 : currentPage + 2)}">
                         <li class="page-item" th:classappend="${pageNum == currentPage} ? 'active'">
@@ -332,23 +393,23 @@
                         </li>
                     </th:block>
 
+                    <!-- Next -->
                     <li class="page-item" th:classappend="${currentPage + 1 >= totalPages} ? 'disabled'">
                         <a class="page-link"
                            th:href="@{/appliances(page=${currentPage + 1}, size=${pageSize}, manufacturerId=${selectedManufacturerId}, categoryId=${selectedCategoryId}, minPrice=${minPrice}, maxPrice=${maxPrice}, search=${search}, sortBy=${sortBy})}"
                            th:unless="${currentPage + 1 >= totalPages}">
-                            Next <i class="bi bi-chevron-right"></i>
+                            <span th:text="#{appliance.pagination.next}">Next</span> <i class="bi bi-chevron-right"></i>
                         </a>
                         <span class="page-link" th:if="${currentPage + 1 >= totalPages}">
-                                Next <i class="bi bi-chevron-right"></i>
-                            </span>
+                        <span th:text="#{appliance.pagination.next}">Next</span> <i class="bi bi-chevron-right"></i>
+                    </span>
                     </li>
                 </ul>
             </nav>
         </div>
-    </div>
 </main>
-<script>
 
+<script>
     function applySorting() {
         const sortSelect = document.getElementById('sortSelect');
         const hiddenSortBy = document.getElementById('hiddenSortBy');
@@ -360,7 +421,7 @@
         document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
         document.getElementById('minPrice').value = '';
         document.getElementById('maxPrice').value = '';
-        document.getElementById('sortSelect').value = '';
+        document.getElementById('sortSelect').value = 'name_asc';
         document.getElementById('hiddenSortBy').value = '';
         window.location.href = '/appliances';
     }
@@ -370,10 +431,8 @@
         url.searchParams.delete('search');
         window.location.href = url.toString();
     }
-
-
-
 </script>
+
 <div th:insert="~{footer::footer}"></div>
 </body>
 </html>

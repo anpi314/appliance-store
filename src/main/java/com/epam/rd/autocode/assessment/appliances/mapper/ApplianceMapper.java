@@ -6,10 +6,12 @@ import com.epam.rd.autocode.assessment.appliances.entity.Category;
 import com.epam.rd.autocode.assessment.appliances.entity.Manufacturer;
 import org.springframework.stereotype.Component;
 
+import java.util.Locale;
+
 @Component
 public class ApplianceMapper {
 
-    public ApplianceDTO toDTO(Appliance appliance) {
+    public ApplianceDTO toDTO(Appliance appliance, Locale locale) {
         if (appliance == null) {
             return null;
         }
@@ -18,12 +20,12 @@ public class ApplianceMapper {
                 .id(appliance.getId())
                 .name(appliance.getName())
                 .categoryId(appliance.getCategory().getId())
-                .categoryName(appliance.getCategory().getName())
+                .categoryName(appliance.getCategory().getName(locale))
                 .model(appliance.getModel())
                 .manufacturerId(appliance.getManufacturer().getId())
                 .manufacturerName(appliance.getManufacturer().getName())
-                .characteristic(appliance.getCharacteristic())
-                .description(appliance.getDescription())
+                .characteristic(appliance.getCharacteristic(locale))
+                .description(appliance.getDescription(locale))
                 .power(appliance.getPower())
                 .price(appliance.getPrice())
                 .stockQuantity(appliance.getStockQuantity())

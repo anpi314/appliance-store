@@ -30,12 +30,11 @@ public class Client extends User implements UserDetails {
         super(id, name, email, password);
         this.card = card;
     }
+
     public Client(String name, String email, String password, String card) {
         super(null, name, email, password);
         this.card = card;
     }
-
-
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
