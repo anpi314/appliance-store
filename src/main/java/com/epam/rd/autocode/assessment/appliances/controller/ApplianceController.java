@@ -224,7 +224,7 @@ public class ApplianceController {
                     .orElseThrow(() -> new RuntimeException("Manufacturer not found"));
 
             Appliance appliance = applianceMapper.toEntity(applianceDTO, category, manufacturer);
-            appliance.setId(id); // Сохраняем ID
+            appliance.setId(id);
             Appliance updatedAppliance = applianceService.save(appliance);
 
             redirectAttributes.addFlashAttribute("successMessage",
