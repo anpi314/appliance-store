@@ -96,6 +96,9 @@ public class ApplianceServiceImpl implements ApplianceService {
 
     @Override
     public void deleteById(Long id) {
+        applianceRepository.deleteById(id);
     }
+
+
 }
 

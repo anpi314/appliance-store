@@ -38,9 +38,17 @@ public class ApplianceDTO {
     @Size(min = 5, max = 255, message = "Characteristic cannot be between 5 and 255 characters")
     private String characteristic;
 
+    @NotBlank(message = "Ukrainian characteristics are required")
+    @Size(min = 5, max = 255, message = "Ukrainian characteristics must not exceed 255 characters")
+    private String characteristicUa;
+
     @NotBlank(message = "Description cannot be empty")
     @Size(max = 1000, message = "Description cannot be longer than 1000 characters")
     private String description;
+
+    @NotBlank(message = "Ukrainian description is required")
+    @Size(max = 1000, message = "Ukrainian description must not exceed 1000 characters")
+    private String descriptionUa;
 
     @Min(value = 1, message = "The value must be >= 1")
     @NotNull(message = "Power cannot be empty")

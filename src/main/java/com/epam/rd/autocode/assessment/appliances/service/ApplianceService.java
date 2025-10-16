@@ -23,5 +23,6 @@ public interface ApplianceService {
 
     public Optional<Appliance> findById(Long id);
 
-   public void deleteById(Long id);
+    public void deleteById(Long id);
+
 }

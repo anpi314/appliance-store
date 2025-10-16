@@ -27,12 +27,36 @@
             color: #2c3e50;
             margin-bottom: 20px;
             padding-bottom: 10px;
-            border-bottom: 2px solid #3498db;
+            border-bottom: 2px solid #000000;
         }
         .character-count {
             font-size: 0.8rem;
             color: #6c757d;
             text-align: right;
+        }
+        .language-tabs {
+            border-bottom: 1px solid #dee2e6;
+            margin-bottom: 15px;
+        }
+        .language-tab {
+            padding: 8px 16px;
+            border: 1px solid transparent;
+            border-bottom: none;
+            border-radius: 4px 4px 0 0;
+            background: #f8f9fa;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .language-tab.active {
+            background: #000000;
+            color: white;
+            border-color: #000000;
+        }
+        .language-content {
+            display: none;
+        }
+        .language-content.active {
+            display: block;
         }
     </style>
 </head>
@@ -135,6 +159,7 @@
                     </div>
                 </div>
 
+                <!-- English Characteristics -->
                 <div class="mb-3">
                     <label for="characteristic" class="form-label" th:text="#{appliance.characteristics}">Characteristics *</label>
                     <textarea class="form-control" id="characteristic" th:field="*{characteristic}"
@@ -147,8 +172,21 @@
                         <small th:errors="*{characteristic}"></small>
                     </div>
                 </div>
-            </div>
 
+                <!-- Ukrainian Characteristics -->
+                <div class="mb-3">
+                    <label for="characteristicUa" class="form-label" th:text="#{appliance.characteristics.ua}">Characteristics (Ukrainian) *</label>
+                    <textarea class="form-control" id="characteristicUa" th:field="*{characteristicUa}"
+                              rows="3" th:placeholder="#{appliance.characteristics.ua.placeholder}"
+                              maxlength="255" required></textarea>
+                    <div class="character-count">
+                        <span id="charUaCount">0</span>/255 <span th:text="#{characters}">characters</span>
+                    </div>
+                    <div th:if="${#fields.hasErrors('characteristicUa')}" class="text-danger">
+                        <small th:errors="*{characteristicUa}"></small>
+                    </div>
+                </div>
+            </div>
             <div class="form-section">
                 <h3><i class="bi bi-currency-dollar"></i> <span th:text="#{appliance.pricing.description}">Pricing & Description</span></h3>
 
@@ -175,7 +213,22 @@
                         <small th:errors="*{description}"></small>
                     </div>
                 </div>
+
+                <!-- Ukrainian Description -->
+                <div class="mb-3">
+                    <label for="descriptionUa" class="form-label" th:text="#{appliance.description.ua}">Description (Ukrainian) *</label>
+                    <textarea class="form-control" id="descriptionUa" th:field="*{descriptionUa}"
+                              rows="4" th:placeholder="#{appliance.description.ua.placeholder}"
+                              maxlength="1000" required></textarea>
+                    <div class="character-count">
+                        <span id="descUaCount">0</span>/1000 <span th:text="#{characters}">characters</span>
+                    </div>
+                    <div th:if="${#fields.hasErrors('descriptionUa')}" class="text-danger">
+                        <small th:errors="*{descriptionUa}"></small>
+                    </div>
+                </div>
             </div>
+
 
             <div class="d-grid gap-2 d-md-flex justify-content-md-end">
                 <a th:href="@{/appliances}" class="btn btn-outline-secondary me-md-2" th:text="#{button.cancel}">Cancel</a>

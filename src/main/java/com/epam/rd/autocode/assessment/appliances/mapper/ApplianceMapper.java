@@ -40,7 +40,9 @@ public class ApplianceMapper {
         appliance.setModel(dto.getModel());
         appliance.setManufacturer(manufacturer);
         appliance.setCharacteristic(dto.getCharacteristic());
+        appliance.setCharacteristicUa(dto.getCharacteristicUa());
         appliance.setDescription(dto.getDescription());
+        appliance.setDescriptionUa(dto.getDescriptionUa());
         appliance.setPower(dto.getPower());
         appliance.setPrice(dto.getPrice());
         appliance.setStockQuantity(dto.getStockQuantity());

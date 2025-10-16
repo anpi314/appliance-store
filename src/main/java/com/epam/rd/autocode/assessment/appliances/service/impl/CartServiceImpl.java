@@ -46,7 +46,7 @@ public class CartServiceImpl implements CartService {
                 .orElseThrow(() -> new ResourceNotFoundException("Appliance not found with id: " + applianceId));
 
         if (appliance.getStockQuantity() <= 0) {
-            throw new InsufficientStockException("Appliance is out of stock");
+            throw new InsufficientStockException("Sorry, this item is currently out of stock.");
         }
 
         Optional<CartItem> existingItem = cartItemRepository

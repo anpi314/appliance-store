@@ -52,7 +52,12 @@ public class SecurityConfig {
                 .authenticationProvider(authenticationProvider())
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/register", "/login", "/appliances", "/css/**", "/js/**", "/images/**", "/resources/**").permitAll()
+                        .requestMatchers("/", "/register", "/login", "/css/**", "/js/**", "/images/**", "/resources/**").permitAll()
+
+                        .requestMatchers("/appliances", "/orders", "/cart").hasRole("CLIENT")
+
+                        .requestMatchers("/orders/all", "/orders/all/status/**", "/appliances/create", "/appliances/manage", "/appliances/edit/**").hasRole("EMPLOYEE")
+
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
@@ -71,11 +76,15 @@ public class SecurityConfig {
                         .deleteCookies("JSESSIONID")
                         .permitAll()
                 )
-                .httpBasic(basic -> {});
-
+                .exceptionHandling(exception -> exception
+                        .accessDeniedPage("/access-denied")
+                )
+                .httpBasic(basic -> {
+                });
 
         return http.build();
     }
+
 
     @Bean
     public AuthenticationSuccessHandler authenticationSuccessHandler() {
@@ -94,4 +103,5 @@ public class SecurityConfig {
                 response.sendRedirect("/appliances");
             }
         };
-}}
+    }
+}

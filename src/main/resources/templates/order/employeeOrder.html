@@ -378,7 +378,7 @@
             </button>
           </form>
 
-          <form th:if="${order.status.name() == 'PROCESSING' or order.status.name() == 'CONFIRMED'}"
+          <form th:if="${order.status.name() == 'PROCESSING'}"
                 method="post"
                 th:action="@{/orders/{id}/cancel-by-employee(id=${order.id})}"
                 style="display: inline;"

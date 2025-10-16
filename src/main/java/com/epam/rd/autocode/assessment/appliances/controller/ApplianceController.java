@@ -6,6 +6,9 @@ import com.epam.rd.autocode.assessment.appliances.dto.ApplianceDTO;
 import com.epam.rd.autocode.assessment.appliances.entity.Appliance;
 import com.epam.rd.autocode.assessment.appliances.entity.Category;
 import com.epam.rd.autocode.assessment.appliances.entity.Manufacturer;
+import com.epam.rd.autocode.assessment.appliances.exception.InternalServerException;
+import com.epam.rd.autocode.assessment.appliances.exception.ResourceAlreadyExistsException;
+import com.epam.rd.autocode.assessment.appliances.exception.ResourceNotFoundException;
 import com.epam.rd.autocode.assessment.appliances.mapper.ApplianceMapper;
 import com.epam.rd.autocode.assessment.appliances.service.ApplianceService;
 import com.epam.rd.autocode.assessment.appliances.service.CategoryService;
@@ -118,16 +121,20 @@ public class ApplianceController {
 
         try {
             Category category = categoryService.findById(applianceDTO.getCategoryId())
-                    .orElseThrow(() -> new RuntimeException("Category not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Category with ID " + applianceDTO.getCategoryId() + " not found"
+                    ));
             Manufacturer manufacturer = manufacturerService.findById(applianceDTO.getManufacturerId())
-                    .orElseThrow(() -> new RuntimeException("Manufacturer not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Manufacturer with ID " + applianceDTO.getManufacturerId() + " not found"
+                    ));
 
             Appliance appliance = applianceMapper.toEntity(applianceDTO, category, manufacturer);
             Appliance savedAppliance = applianceService.save(appliance);
 
             redirectAttributes.addFlashAttribute("successMessage",
                     "Appliance '" + savedAppliance.getName() + "' created successfully!");
-            return "redirect:/appliances";
+            return "redirect:/appliances/manage";
 
         } catch (Exception e) {
             List<Manufacturer> manufacturers = manufacturerService.findAll();

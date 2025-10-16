@@ -6,6 +6,8 @@ import com.epam.rd.autocode.assessment.appliances.service.ClientService;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -36,6 +38,7 @@ public class AuthController {
         return "auth/register";
     }
 
+
     @PostMapping("/register")
     public String registerClient(@Valid @ModelAttribute("clientRegistration") ClientRegistrationDTO registrationDTO,
                                  BindingResult bindingResult,
@@ -61,6 +64,14 @@ public class AuthController {
             return "auth/register";
         }
     }
+
+
+    @GetMapping("/access-denied")
+    public String accessDenied(Model model) {
+        model.addAttribute("errorMessage", "You don't have permission to access this page");
+        return "error/403";
+    }
+
 
     @GetMapping("/login")
     public String showLoginForm(@RequestParam(value = "error", required = false) String error,
