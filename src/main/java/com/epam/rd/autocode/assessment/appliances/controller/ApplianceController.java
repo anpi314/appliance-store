@@ -186,7 +186,7 @@ public class ApplianceController {
 
         List<Manufacturer> manufacturers = manufacturerService.findAll();
         List<Category> categories = categoryService.findAll();
-        ApplianceDTO applianceDTO = applianceMapper.toDTO(applianceOpt.get(), locale);
+        ApplianceDTO applianceDTO = applianceMapper.toDTOEdit(applianceOpt.get(), locale);
 
         model.addAttribute("applianceDTO", applianceDTO);
         model.addAttribute("manufacturers", manufacturers);

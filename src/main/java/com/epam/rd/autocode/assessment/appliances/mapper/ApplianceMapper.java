@@ -32,6 +32,32 @@ public class ApplianceMapper {
                 .build();
     }
 
+
+
+    public ApplianceDTO toDTOEdit(Appliance appliance, Locale locale) {
+        if (appliance == null) {
+            return null;
+        }
+
+        return ApplianceDTO.builder()
+                .id(appliance.getId())
+                .name(appliance.getName())
+                .categoryId(appliance.getCategory().getId())
+                .categoryName(appliance.getCategory().getName(locale))
+                .model(appliance.getModel())
+                .manufacturerId(appliance.getManufacturer().getId())
+                .manufacturerName(appliance.getManufacturer().getName())
+                .characteristic(appliance.getCharacteristic())
+                .characteristicUa(appliance.getCharacteristicUa())
+                .description(appliance.getDescription())
+                .descriptionUa(appliance.getDescriptionUa())
+                .power(appliance.getPower())
+                .price(appliance.getPrice())
+                .stockQuantity(appliance.getStockQuantity())
+                .build();
+    }
+
+
     public Appliance toEntity(ApplianceDTO dto, Category category, Manufacturer manufacturer) {
         Appliance appliance = new Appliance();
         appliance.setId(dto.getId());
